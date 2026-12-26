@@ -7,8 +7,8 @@ Nova Frame Mission Control riunisce in un'unica interfaccia la visualizzazione d
 ## Funzionalità
 
 - **Battlemap animate:** riproduzione di video YouTube con i normali controlli del lettore.
-- **Registro missioni:** titolo, descrizione, stato e monitoraggio dell'avanzamento; schede colorate in funzione dell'esito.
-- **Annotazioni tattiche:** disegno libero, sei segnalini grafici, spostamento, cancellazione e cronologia Annulla/Ripeti sovrapposti alla mappa.
+- **Registro missioni:** titolo, descrizione, stato, monitoraggio dell'avanzamento e riordino delle schede tramite trascinamento su desktop o touchscreen (anche con le frecce della tastiera).
+- **Annotazioni tattiche:** disegno libero, cinque segnalini grafici, spostamento, cancellazione e cronologia Annulla/Ripeti sovrapposti alla mappa.
 - **Personalizzazione dell'interfaccia:** temi grafici Fantasy e Modern/Sci-Fi.
 - **Gestione dell'interfaccia:** schermo intero dedicato alla battlemap, video preferiti, pannelli richiudibili e colonna missioni ridimensionabile.
 - **Layout responsivo:** adattamento alle diverse dimensioni dello schermo.
@@ -27,4 +27,4 @@ Per attivare il sito: `Settings → Pages → Build and deployment → Deploy fr
 
 ## Stato del progetto
 
-**Versione 1.5 — sviluppo e verifica funzionale.** La riproduzione dei video YouTube incorporati deve essere verificata sull'hosting HTTPS definitivo, anche per escludere eventuali restrizioni del player (ad esempio l'errore 153).
+**Versione 1.5.1 — sviluppo e verifica funzionale.** La riproduzione dei video YouTube incorporati deve essere verificata sull'hosting HTTPS definitivo, anche per escludere eventuali restrizioni del player (ad esempio l'errore 153).
