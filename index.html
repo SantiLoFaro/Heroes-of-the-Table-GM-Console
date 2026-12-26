@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nova Frame — Mission Control v1.4</title>
+  <title>Nova Frame — Mission Control v1.4.1</title>
   <style>
     :root{
       color-scheme: dark;
@@ -183,11 +183,77 @@
       .video-area{padding:8px;min-height:380px}
       .favorites-row select{max-width:none}
     }
+
+
+    /* v1.4.1 — Mobile-first fixes, without changing desktop or saved data. */
+    html,body{width:100%;max-width:100%;overflow-x:clip}
+    body{min-width:0}
+    .layout,.video-area,.sidebar,.controls,.video-inputs,.favorites-row,.player{min-width:0;max-width:100%}
+    .mission,.missionbottom{min-width:0}
+
+    /* Smartphones, small tablets, and phones held horizontally. */
+    @media (max-width:860px), (max-height:560px) and (pointer:coarse){
+      header{padding:10px 12px;gap:9px;min-height:0}
+      .brand-title{width:100%;min-width:0}
+      .brand-title strong{white-space:normal;overflow-wrap:anywhere;letter-spacing:.045em;font-size:13px}
+      body[data-theme="fantasy"] .brand-title strong{font-size:14px}
+      .header-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+      .header-actions .favorite-label{display:none}
+      .header-actions #theme{width:100%;max-width:100%;min-width:0;padding:9px 7px;font-size:13px}
+      .header-actions #sidebarToggle{min-width:0;white-space:normal;line-height:1.2;padding:9px 7px}
+      .header-actions #present{grid-column:1/-1;min-width:0;padding:9px}
+      .layout,body.sidebar-hidden .layout{display:flex;flex-direction:column;height:auto!important;min-height:0!important;width:100%}
+      .splitter{display:none!important}
+      .video-area,body.presentation .video-area{width:100%;height:auto!important;min-height:0!important;padding:10px 12px 12px;gap:10px}
+      .player{flex:none!important;align-self:stretch;width:100%;height:auto!important;min-height:0!important;aspect-ratio:16/9;border-radius:8px}
+      .controls{display:flex;flex-direction:column;gap:8px;width:100%}
+      .video-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+      .video-inputs>input{grid-column:1/-1;width:100%;max-width:100%;min-width:0;min-height:42px;flex:none;font-size:16px}
+      .video-inputs>button{width:100%;min-width:0;min-height:42px;font-size:13px;padding:8px 6px;white-space:normal}
+      .favorites-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+      .favorites-row .favorite-label{grid-column:1/-1;display:block;font-size:12px}
+      .favorites-row select{grid-column:1/-1;width:100%;max-width:none;min-width:0;min-height:42px;font-size:16px}
+      .favorites-row button{width:100%;min-width:0;min-height:42px;white-space:normal}
+      .draw-top{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+      .draw-top .tool-label{flex:1;min-width:80px;overflow-wrap:anywhere;font-size:11px}
+      .draw-top button{flex-shrink:0;min-height:42px}
+      .drawing-tools{width:100%;max-height:none!important;overflow:visible!important;display:flex;flex-wrap:wrap;gap:8px}
+      .drawing-tools button{min-height:42px;flex-grow:1}
+      .drawing-tools select{min-height:42px;flex:1;max-width:100%;font-size:14px}
+      .drawing-tools input[type=color]{height:42px;width:52px}
+      .hint{font-size:12px;overflow-wrap:anywhere}
+      .sidebar,body.presentation .sidebar{width:100%;min-width:0;min-height:0!important;max-width:none;padding:14px 12px 28px;border-top:1px solid var(--rim);border-left:0}
+      .sidebarhead{gap:10px}
+      .sidebar h2{font-size:19px}
+      .sidebarhead button{flex-shrink:0;min-height:42px}
+      .missions{overflow:visible!important;max-height:none!important;padding-right:0}
+      .mission{width:100%;max-width:100%;gap:10px;padding:12px}
+      .mission input,.mission textarea,.mission select{max-width:100%;font-size:16px}
+      .mission textarea{min-height:78px}
+      .missionbottom{gap:8px}
+      .missionbottom select{min-width:0;min-height:42px}
+      .missionbottom button{min-height:42px}
+      body.presentation .mission textarea{font-size:15px}
+      :fullscreen .layout{height:auto!important;min-height:0!important}
+    }
+    /* In phone landscape, fit the map in the short screen and allow natural page scrolling. */
+    @media(max-height:560px) and (pointer:coarse){
+      .player{width:100%;max-width:calc(80dvh * 16 / 9);margin-inline:auto}
+      .video-area{gap:8px}
+    }
+    @media(max-width:370px){
+      header{padding:9px 10px}
+      .video-area,body.presentation .video-area{padding:9px 10px}
+      .sidebar,body.presentation .sidebar{padding:12px 10px 25px}
+      .sidebar h2{font-size:17px}
+      .draw-top button{font-size:12px}
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong><small> &nbsp;·&nbsp; v1.4</small></div>
+    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong><small> &nbsp;·&nbsp; v1.4.1</small></div>
     <div class="header-actions">
       <label class="favorite-label" for="theme">Stile</label>
       <select id="theme" aria-label="Tema grafico">
