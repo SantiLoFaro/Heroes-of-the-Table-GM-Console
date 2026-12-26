@@ -1,0 +1,30 @@
+# Nova Frame — Mission Control
+
+**Piattaforma web per la gestione e la presentazione delle sessioni di gioco di ruolo da tavolo.**
+
+Nova Frame Mission Control riunisce in un'unica interfaccia la visualizzazione di battlemap animate, l'organizzazione degli obiettivi di gioco e gli strumenti di annotazione sulla mappa. È pensato per supportare il Game Master durante sessioni in presenza o online, mantenendo la gestione delle scene semplice e immediata.
+
+## Funzionalità
+
+- **Battlemap animate:** riproduzione di video YouTube con i normali controlli del lettore.
+- **Registro missioni:** titolo, descrizione, stato e monitoraggio dell'avanzamento; schede colorate in funzione dell'esito.
+- **Annotazioni tattiche:** disegno libero, marcatori e strumenti di spostamento e cancellazione sovrapposti alla mappa.
+- **Personalizzazione dell'interfaccia:** temi grafici Fantasy e Modern/Sci-Fi.
+- **Gestione della presentazione:** modalità dedicata, video preferiti, pannelli richiudibili e colonna missioni ridimensionabile.
+- **Layout responsivo:** adattamento alle diverse dimensioni dello schermo.
+
+## Architettura
+
+Applicazione web statica sviluppata con HTML, CSS e JavaScript, senza necessità di un backend per l'utilizzo di base.
+
+I dati relativi a missioni, preferiti, annotazioni e impostazioni vengono conservati localmente nel browser. **Non è prevista la sincronizzazione automatica tra dispositivi**; la cancellazione dei dati del sito può rimuovere i salvataggi.
+
+## Distribuzione
+
+Il progetto è predisposto per la pubblicazione su **GitHub Pages**.
+
+Per attivare il sito: `Settings → Pages → Build and deployment → Deploy from a branch`, selezionare `main` e `/(root)`.
+
+## Stato del progetto
+
+**Versione 1.4 — sviluppo e verifica funzionale.** La riproduzione dei video YouTube incorporati deve essere verificata sull'hosting HTTPS definitivo, anche per escludere eventuali restrizioni del player (ad esempio l'errore 153).
