@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Nova Frame — Mission Control v1.4</title>
+  <style>
+    :root{
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background:#0a101a;
+      color:#e9eef8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px}
+    header{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:#101a29;border-bottom:1px solid #29374a}
+    header strong{letter-spacing:.13em;font-size:15px}
+    header small{color:#92a4bc;font-size:11px}
+    .layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,1fr);height:calc(100dvh - 56px);min-height:500px}
+    .video-area{min-width:0;min-height:0;display:flex;flex-direction:column;padding:14px;gap:10px}
+    .player{flex:1;min-height:225px;background:#05070a;border:1px solid #2a384b;border-radius:12px;overflow:hidden;position:relative}
+    .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:16/9;background:#080b10}
+    .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .annotation-layer{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;pointer-events:none}
+    .annotation-layer.is-active{pointer-events:auto;cursor:crosshair}
+    .annotation-layer[data-tool="move"]{cursor:grab}
+    .annotation-layer[data-tool="erase"]{cursor:cell}
+    .annotation-layer[data-tool="move"]:active{cursor:grabbing}
+    .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px;color:#99adc4;pointer-events:none}
+    .placeholder strong{color:#dbeafb;font-size:19px}
+    .controls,.drawing-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    input,textarea,select{background:#131e2d;border:1px solid #35445a;border-radius:7px;color:#f0f4fb;padding:9px 10px;font:inherit;min-width:0}
+    input[type=url]{flex:1;min-width:180px}
+    button{border:1px solid #3b506b;border-radius:7px;background:#20344c;color:#f5f8fc;padding:9px 11px;font:inherit;cursor:pointer;white-space:nowrap}
+    button:hover{background:#2c4664}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7bbce8;outline-offset:2px}
+    button[aria-pressed="true"]{background:#286487;border-color:#70bee8;box-shadow:0 0 0 1px #70bee850 inset}
+    button:disabled{opacity:.5;cursor:default}
+    .primary{background:#2c648b;border-color:#397eaa}
+    .danger{background:#3d2530;border-color:#67404d}
+    .drawing-tools{padding:9px;border:1px solid #2d4056;border-radius:9px;background:#111b2b}
+    .tool-label{font-size:11px;color:#aac0d7;margin-right:2px;white-space:nowrap}
+    .drawing-tools button{font-size:12px;padding:8px 10px}
+    .drawing-tools select{font-size:12px;padding:7px 8px;max-width:145px}
+    .drawing-tools input[type=color]{height:32px;width:40px;padding:2px 3px;cursor:pointer;flex:none}
+    .hint{font-size:12px;color:#91a1b7;margin:0;line-height:1.35}
+    .sidebar{border-left:1px solid #29374a;background:#111b2a;padding:16px;display:flex;flex-direction:column;min-height:0;gap:14px}
+    .sidebarhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .sidebar h2{margin:0;font-size:19px}
+    .progress{height:9px;background:#2c3949;border-radius:20px;overflow:hidden}
+    .progress>div{height:100%;background:#56b4a1;width:0;transition:width .2s}
+    .stat{font-size:12px;color:#a8b7c8;margin-top:6px}
+    .missions{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:3px}
+    .mission{border:1px solid #466079;border-radius:10px;background:#192c42;padding:12px;display:flex;flex-direction:column;gap:8px;transition:background .2s ease,border-color .2s ease}
+    .mission[data-status="disponibile"]{background:linear-gradient(130deg,#1c3045,#182738);border-color:#47718b}
+    .mission[data-status="in-corso"]{background:linear-gradient(130deg,#51421f,#382f1e);border-color:#bb9132;box-shadow:inset 4px 0 0 #e8ba56}
+    .mission[data-status="completata"]{background:linear-gradient(130deg,#174d39,#163a31);border-color:#37a773;box-shadow:inset 4px 0 0 #57d69a}
+    .mission[data-status="fallita"]{background:linear-gradient(130deg,#5a252d,#3d202a);border-color:#dc5d69;box-shadow:inset 4px 0 0 #f47780}
+    .mission input,.mission textarea,.mission select{background:rgba(6,12,19,.25);border-color:rgba(211,228,245,.25);color:#f4f8fc}
+    .mission input{font-weight:650;width:100%}
+    .mission textarea{width:100%;resize:vertical;min-height:68px;font-size:13px}
+    .mission[data-status="completata"] input{text-decoration:line-through;color:#d4f5e4}
+    .mission[data-status="fallita"] input{color:#ffe6e7}
+    .missionbottom{display:flex;gap:8px;justify-content:space-between;align-items:center}
+    .mission select{flex:1;font-size:13px}
+    @media(max-width:1050px){
+      .layout{grid-template-columns:minmax(0,2fr) minmax(285px,1fr)}
+      .drawing-tools{gap:6px}
+    }
+    @media(max-width:780px){
+      .layout{display:flex;flex-direction:column;height:auto;min-height:0}
+      .video-area{min-height:390px;height:68dvh}
+      .sidebar{min-height:45dvh;border-left:0;border-top:1px solid #29374a}
+      .missions{max-height:70dvh}
+      header small{display:none}
+      .drawing-tools{max-height:100px;overflow-y:auto}
+    }
+    :fullscreen .layout{height:calc(100dvh - 56px)}
+    :fullscreen .player{border-radius:8px}
+    @media(prefers-reduced-motion:reduce){.mission,.progress>div{transition:none}}
+
+    /* The themes change the entire visual vocabulary, but not saved content. */
+    body{
+      --accent:#67c9eb;--accent-hover:#36769a;--rim:#2b4662;
+      --paper:#0e1725;--paper-2:#142237;--field:#101e31;
+      --ink:#e7f2ff;--muted:#9db6d2;--hero-font:'Segoe UI',Arial,sans-serif;
+      --copy-font:Inter,'Segoe UI',Arial,sans-serif;
+      font-family:var(--copy-font);color:var(--ink);
+      background: radial-gradient(ellipse at 18% 0%,#15304a 0%,transparent 42%),
+                  linear-gradient(140deg,#08101b,#0d1d30 70%,#07111d);
+      background-attachment:fixed;
+    }
+    body[data-theme="fantasy"]{
+      --accent:#e3b46b;--accent-hover:#977039;--rim:#806641;
+      --paper:#211d19;--paper-2:#31281f;--field:#28231e;
+      --ink:#f7ecd5;--muted:#c5ab86;
+      --hero-font:Georgia,'Palatino Linotype','Book Antiqua',serif;
+      --copy-font:'Palatino Linotype','Book Antiqua',Georgia,serif;
+      background:radial-gradient(ellipse at 30% 0%,#50402c 0%,transparent 42%),
+                 repeating-linear-gradient(45deg,transparent 0,transparent 26px,#b8954f07 27px,transparent 28px),
+                 linear-gradient(140deg,#141311,#272018 80%,#171411);
+    }
+    header{background:linear-gradient(90deg,var(--paper),var(--paper-2));border-bottom:1px solid var(--rim);padding:9px 16px;flex-wrap:wrap;}
+    header strong,.sidebar h2{font-family:var(--hero-font);}
+    header strong{color:var(--ink);letter-spacing:.11em}
+    header .brand-accent{color:var(--accent)}
+    header small{color:var(--muted)}
+    .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .header-actions select{width:140px;padding:8px 9px;font-size:13px}
+    button,input,textarea,select{font-family:var(--copy-font)}
+    button{background:var(--paper-2);border:1px solid var(--rim);color:var(--ink);transition:background .15s}
+    button:hover{background:var(--accent-hover)}
+    .primary{background:var(--accent-hover);border-color:var(--accent)}
+    .primary:hover{filter:brightness(1.13)}
+    button[aria-pressed="true"]{background:var(--accent-hover);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+    input,textarea,select{background:var(--field);border-color:var(--rim);color:var(--ink)}
+    .sidebar{background:linear-gradient(145deg,var(--paper),var(--paper-2));border-left:0;padding:16px}
+    .sidebarhead{padding-bottom:8px;border-bottom:1px solid var(--rim)}
+    .stat,.hint,.tool-label{color:var(--muted)}
+    .sidebar h2{font-size:21px}
+    .progress{background:#62605f55}
+    .video-area{background:radial-gradient(ellipse at 35% 20%,#2d4d5620,transparent 60%)}
+    body[data-theme="fantasy"] .video-area{background:radial-gradient(ellipse at 50% 20%,#ca8d4a0f,transparent 70%)}
+    .player{border:1px solid var(--rim);box-shadow:0 8px 35px #0006}
+    .drawing-tools{background:var(--paper);border-color:var(--rim)}
+    body[data-theme="fantasy"] .player,body[data-theme="fantasy"] .drawing-tools,body[data-theme="fantasy"] .mission{border-radius:5px}
+    body[data-theme="fantasy"] .sidebar h2::before{content:'✦ ';color:var(--accent)}
+    body[data-theme="fantasy"] header strong{letter-spacing:.045em;font-size:17px}
+    body[data-theme="fantasy"] .mission{box-shadow:inset 0 0 0 1px #cfb47d1a,0 2px 6px #0003}
+    body[data-theme="fantasy"] .mission[data-status="disponibile"]{background:linear-gradient(145deg,#443723,#332a1e);border-color:#9c8057}
+    body[data-theme="fantasy"] .mission[data-status="in-corso"]{background:linear-gradient(145deg,#5b4723,#3a2f1e);border-color:#c49b4c}
+    body[data-theme="fantasy"] .mission[data-status="completata"]{background:linear-gradient(145deg,#24513c,#193629);border-color:#5bac82}
+    body[data-theme="fantasy"] .mission[data-status="fallita"]{background:linear-gradient(145deg,#632d30,#3d2020);border-color:#b9585a}
+    .brand-title{white-space:nowrap}
+    .layout{grid-template-columns:minmax(0,1fr) 10px minmax(280px,var(--sidebar-width,29%));}
+    .splitter{width:10px;display:flex;align-items:center;justify-content:center;cursor:col-resize;
+      background:var(--paper);border-left:1px solid var(--rim);border-right:1px solid var(--rim);
+      user-select:none;touch-action:none;color:var(--muted);font:20px/1 monospace;}
+    .splitter:hover,.splitter:focus-visible,.splitter.dragging{background:var(--accent-hover);color:#fff}
+    body.sidebar-hidden .layout{grid-template-columns:minmax(0,1fr) 10px 0px;}
+    body.sidebar-hidden .sidebar{display:none}
+    body.sidebar-hidden .splitter{cursor:default}
+    body.sidebar-hidden #sidebarToggle{border-color:var(--accent)}
+    .video-inputs,.favorites-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+    .video-inputs>input{flex:1;min-width:170px}
+    .favorites-row select{flex:1;min-width:145px;max-width:320px}
+    .favorite-label{font-size:12px;color:var(--muted);white-space:nowrap}
+    .controls{display:flex;flex-direction:column;gap:8px}
+    .video-inputs button,.favorites-row button{font-size:13px}
+    .draw-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .draw-top button{font-size:12px}
+    .drawing-tools[hidden],[hidden]{display:none!important}
+    .status-label{display:none;color:#f5f1e6;font-size:12px;font-weight:650;padding:7px 10px;border:1px solid #ffffff5c;border-radius:6px;min-width:100px;text-align:center}
+    body.presentation .status-label{display:inline-flex;justify-content:center}
+    body.presentation .missionbottom select,body.presentation .missionbottom .danger,body.presentation #add{display:none}
+    body.presentation .mission input,body.presentation .mission textarea{border-color:transparent;background:transparent;pointer-events:none;padding-left:0;padding-right:0;resize:none}
+    body.presentation .mission textarea{min-height:0;height:initial;overflow:auto}
+    body.presentation .missionbottom{justify-content:flex-end}
+    body.presentation .controls,body.presentation .draw-top,body.presentation .drawing-tools,body.presentation #notice{display:none!important}
+    body.presentation .sidebarhead{border-bottom-color:transparent}
+    body.presentation .video-area{padding:9px;gap:0}
+    body.presentation .mission{pointer-events:none}
+    body.presentation .mission .status-label{pointer-events:none}
+    body.presentation .sidebar{padding:15px}
+    .header-actions button{font-size:13px;padding:8px 11px}
+    @media(max-width:980px){header small{display:none}}
+    @media(max-width:780px){
+      .layout{display:flex;flex-direction:column;height:auto;min-height:0}
+      .splitter{display:none}
+      .sidebar{border-top:1px solid var(--rim)}
+      body.sidebar-hidden .layout{display:flex}
+      .video-area{min-height:400px;height:68dvh}
+      .header-actions{gap:5px}
+      .header-actions select{width:106px}
+      .header-actions button{padding:8px}
+    }
+    @media(max-width:450px){
+      header{padding:8px 9px;gap:7px}
+      header strong{font-size:12px}
+      body[data-theme="fantasy"] header strong{font-size:13px}
+      .header-actions{width:100%;justify-content:space-between}
+      .video-area{padding:8px;min-height:380px}
+      .favorites-row select{max-width:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong><small> &nbsp;·&nbsp; v1.4</small></div>
+    <div class="header-actions">
+      <label class="favorite-label" for="theme">Stile</label>
+      <select id="theme" aria-label="Tema grafico">
+        <option value="modern">Modern / Sci-Fi</option>
+        <option value="fantasy">Fantasy</option>
+      </select>
+      <button id="sidebarToggle" title="Mostra o nascondi il registro">Nascondi missioni</button>
+      <button id="present" class="primary" aria-pressed="false">Presentazione</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="video-area">
+      <div class="player" id="player">
+        <div class="stage" id="stage">
+          <div class="placeholder" id="placeholder">
+            <strong>Battlemap YouTube</strong>
+            <span>Inserisci un link per caricare il video.</span>
+          </div>
+          <svg id="annotationLayer" class="annotation-layer" data-tool="video"
+               xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
+               preserveAspectRatio="xMidYMid meet" aria-label="Disegni e segnalini sulla battlemap"></svg>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="video-inputs">
+          <input id="url" type="url" placeholder="Incolla il link YouTube…" aria-label="Link YouTube" autocomplete="off" spellcheck="false">
+          <button class="primary" id="load">Carica video</button>
+          <button id="fullscreen">Schermo intero</button>
+        </div>
+        <div class="favorites-row">
+          <label class="favorite-label" for="favorites">★ Preferiti</label>
+          <select id="favorites" aria-label="Seleziona un video preferito"><option value="">Scegli una battlemap…</option></select>
+          <button id="saveFavorite" title="Salva il video attuale nei preferiti">＋ Salva</button>
+          <button id="removeFavorite" title="Rimuovi dai preferiti" disabled>Rimuovi</button>
+        </div>
+      </div>
+      <div class="draw-top">
+        <span class="tool-label">Strumenti mappa — Penna, icone, gomma</span>
+        <button id="toolsToggle" type="button" aria-expanded="false" aria-controls="drawingTools">✎ Mostra strumenti</button>
+      </div>
+      <div class="drawing-tools" id="drawingTools" aria-label="Strumenti annotazione" hidden>
+        <span class="tool-label">Sulla mappa</span>
+        <button type="button" class="tool-btn" data-tool="video" aria-pressed="true">▶ Video</button>
+        <button type="button" class="tool-btn" data-tool="pen" aria-pressed="false">✎ Penna</button>
+        <button type="button" class="tool-btn" data-tool="marker" aria-pressed="false">⌖ Icona</button>
+        <button type="button" class="tool-btn" data-tool="move" aria-pressed="false">✥ Sposta</button>
+        <button type="button" class="tool-btn" data-tool="erase" aria-pressed="false">⌫ Gomma</button>
+        <input id="drawColor" type="color" value="#ffcf66" title="Colore penna" aria-label="Colore penna">
+        <select id="iconType" title="Tipo di icona" aria-label="Tipo di icona">
+          <option value="hero">🛡 Alleato</option>
+          <option value="enemy">⚔ Nemico</option>
+          <option value="target">★ Obiettivo</option>
+          <option value="danger">! Pericolo</option>
+          <option value="point">📍 Punto</option>
+        </select>
+        <button id="undo" type="button">↶ Annulla</button>
+        <button id="clear" type="button" class="danger">Pulisci mappa</button>
+      </div>
+      <p class="hint" id="notice">Le annotazioni seguono la battlemap quando ridimensioni o usi lo schermo intero. Seleziona «Video» per usare i controlli YouTube.</p>
+    </section>
+    <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Ridimensiona la colonna missioni" aria-orientation="vertical" title="Trascina per ridimensionare; usa le frecce sulla tastiera">⋮</div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebarhead"><h2>Registro missioni</h2><button class="primary" id="add">+ Nuova</button></div>
+      <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 di 0 missioni completate</div></div>
+      <div class="missions" id="missions"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const el = (id) => document.getElementById(id);
+      const MISSIONS_KEY = 'nova_frame_simple_missions_v2'; // v1.3 compatible
+      const VIDEO_KEY = 'nova_frame_last_youtube_link_v1';
+      const STATES = ['Disponibile', 'In corso', 'Completata', 'Fallita'];
+      const STATUS_KEYS = {'Disponibile':'disponibile','In corso':'in-corso','Completata':'completata','Fallita':'fallita'};
+      const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+
+      let missions = [];
+      try {
+        const data = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '[]');
+        if (Array.isArray(data)) missions = data.filter(x => x && typeof x === 'object').map(x => ({
+          id: String(x.id || newId()),
+          title: String(x.title || ''),
+          description: String(x.description || ''),
+          status: STATES.includes(x.status) ? x.status : 'Disponibile'
+        }));
+      } catch (_) {}
+
+      const saveMissions = () => {
+        try { localStorage.setItem(MISSIONS_KEY, JSON.stringify(missions)); }
+        catch (_) { el('notice').textContent = 'Memoria browser piena: non riesco a salvare le missioni.'; }
+      };
+
+      function renderMissions() {
+        const root = el('missions'), oldScroll = root.scrollTop;
+        root.replaceChildren();
+        for (const m of missions) {
+          const card = document.createElement('article');
+          card.className = 'mission';
+          card.dataset.status = STATUS_KEYS[m.status];
+          const title = document.createElement('input');
+          title.placeholder = 'Titolo missione';
+          title.value = m.title;
+          title.addEventListener('input', () => { m.title = title.value; saveMissions(); });
+          const desc = document.createElement('textarea');
+          desc.placeholder = 'Descrizione e obiettivi della missione…';
+          desc.value = m.description;
+          desc.addEventListener('input', () => { m.description = desc.value; saveMissions(); });
+          const bottom = document.createElement('div');
+          bottom.className = 'missionbottom';
+          const sel = document.createElement('select');
+          for (const status of STATES) {
+            const o = document.createElement('option');
+            o.textContent = status; o.value = status; sel.append(o);
+          }
+          sel.value = m.status;
+          sel.addEventListener('change', () => {
+            m.status = sel.value; saveMissions(); renderMissions();
+          });
+          const del = document.createElement('button');
+          del.className = 'danger';
+          del.textContent = 'Elimina';
+          del.addEventListener('click', () => {
+            if (confirm('Eliminare questa missione?')) {
+              missions = missions.filter(x => x.id !== m.id);
+              saveMissions(); renderMissions();
+            }
+          });
+          const statusLabel = document.createElement('span');
+          statusLabel.className = 'status-label';
+          statusLabel.textContent = m.status;
+          bottom.append(sel, statusLabel, del); card.append(title, desc, bottom); root.append(card);
+        }
+        root.scrollTop = oldScroll;
+        const completed = missions.filter(x => x.status === 'Completata').length;
+        el('stat').textContent = `${completed} di ${missions.length} missioni completate`;
+        el('bar').style.width = (missions.length ? 100*completed/missions.length : 0) + '%';
+      }
+
+      el('add').addEventListener('click', () => {
+        missions.push({id:newId(),title:'',description:'',status:'Disponibile'});
+        saveMissions(); renderMissions();
+        const inputs = el('missions').querySelectorAll('.mission input');
+        inputs[inputs.length - 1]?.focus();
+      });
+      renderMissions();
+
+
+      // The settings are intentionally stored only in this browser (no account/database).
+      const THEME_KEY='nova_frame_theme_v1';
+      const FAVORITES_KEY='nova_frame_video_favorites_v1';
+      const SIDE_KEY='nova_frame_sidebar_width_v1';
+      const safeLoad = (key,def) => {try{return localStorage.getItem(key) || def;}catch(_){return def;}};
+      const safeStore = (key,value) => {try{localStorage.setItem(key,value);}catch(_){}};
+      const applyTheme = value => {
+        const theme = value==='fantasy' ? 'fantasy' : 'modern';
+        document.body.dataset.theme=theme;
+        el('theme').value=theme;
+        safeStore(THEME_KEY,theme);
+      };
+      applyTheme(safeLoad(THEME_KEY,'modern'));
+      el('theme').addEventListener('change',e=>applyTheme(e.target.value));
+
+      let presentation=false;
+      const updatePresentation = () => {
+        document.body.classList.toggle('presentation',presentation);
+        el('present').textContent=presentation ? 'Esci da presentazione' : 'Presentazione';
+        el('present').setAttribute('aria-pressed',String(presentation));
+        if (presentation) {
+          el('drawingTools').hidden=true;
+          el('toolsToggle').textContent='✎ Mostra strumenti';
+          el('toolsToggle').setAttribute('aria-expanded','false');
+          if (typeof setTool==='function') setTool('video');
+          document.querySelectorAll('.mission textarea').forEach(t=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; });
+        } else {
+          document.querySelectorAll('.mission textarea').forEach(t=>{ t.style.height=''; });
+        }
+      };
+      el('present').addEventListener('click',()=>{presentation=!presentation;updatePresentation();});
+      el('toolsToggle').addEventListener('click',()=>{
+        const visible=el('drawingTools').hidden;
+        el('drawingTools').hidden=!visible;
+        el('toolsToggle').textContent=visible?'✎ Nascondi strumenti':'✎ Mostra strumenti';
+        el('toolsToggle').setAttribute('aria-expanded',String(visible));
+        if (!visible && typeof setTool==='function') setTool('video');
+      });
+
+      let favorites=[];
+      try {
+        const saved=JSON.parse(safeLoad(FAVORITES_KEY,'[]'));
+        if (Array.isArray(saved)) favorites=saved.filter(x=>x && typeof x.name==='string' && /^[a-zA-Z0-9_-]{11}$/.test(x.id)).slice(0,120);
+      } catch(_){}
+      const persistFavorites=()=>safeStore(FAVORITES_KEY,JSON.stringify(favorites));
+      function renderFavorites(selectedId='') {
+        const list=el('favorites');
+        list.replaceChildren();
+        const placeholder=document.createElement('option');
+        placeholder.value='';placeholder.textContent=favorites.length?'Scegli una battlemap…':'Nessun preferito salvato';
+        list.append(placeholder);
+        for (const fav of favorites) {
+          const option=document.createElement('option');
+          option.value=fav.id;option.textContent=fav.name;
+          list.append(option);
+        }
+        list.value=selectedId && favorites.some(f=>f.id===selectedId)?selectedId:'';
+        el('removeFavorite').disabled=!list.value;
+      }
+      renderFavorites();
+      el('favorites').addEventListener('change',()=>{
+        const id=el('favorites').value;
+        el('removeFavorite').disabled=!id;
+        if (id) {
+          el('url').value='https://www.youtube.com/watch?v='+id;
+          loadVideo();
+        }
+      });
+      el('saveFavorite').addEventListener('click',()=>{
+        const id=youtubeId(el('url').value);
+        if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return alert('Prima inserisci un link YouTube valido.');
+        const old=favorites.find(x=>x.id===id);
+        const raw=prompt('Come vuoi chiamare questa battlemap?',old?.name||'Nuova battlemap');
+        if (raw===null)return;
+        const name=raw.trim().slice(0,90);
+        if (!name)return;
+        if (old)old.name=name;
+        else favorites.push({id,name});
+        persistFavorites();renderFavorites(id);
+      });
+      el('removeFavorite').addEventListener('click',()=>{
+        const id=el('favorites').value;
+        if (!id)return;
+        favorites=favorites.filter(x=>x.id!==id);
+        persistFavorites();renderFavorites();
+      });
+
+      // Pointer-based sidebar resizing; no interference with YouTube playback.
+      const splitter=el('splitter');
+      const setSidebarWidth = value => {
+        const px=Math.round(Math.max(280,Math.min(window.innerWidth-320,Number(value)||380)));
+        document.body.style.setProperty('--sidebar-width',px+'px');
+        safeStore(SIDE_KEY,String(px));
+      };
+      let collapsed=false,dragging=false;
+      const toggleSidebar = () => {
+        collapsed=!collapsed;
+        document.body.classList.toggle('sidebar-hidden',collapsed);
+        el('sidebarToggle').textContent=collapsed?'Mostra missioni':'Nascondi missioni';
+        el('sidebarToggle').setAttribute('aria-expanded',String(!collapsed));
+      };
+      el('sidebarToggle').addEventListener('click',toggleSidebar);
+      if (safeLoad(SIDE_KEY,''))setSidebarWidth(safeLoad(SIDE_KEY,'380'));
+      splitter.addEventListener('pointerdown',e=>{
+        if (collapsed || window.matchMedia('(max-width:780px)').matches) return;
+        dragging=true;splitter.classList.add('dragging');
+        splitter.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      splitter.addEventListener('pointermove',e=>{
+        if(!dragging)return;
+        const right=window.innerWidth-e.clientX;
+        setSidebarWidth(right);
+      });
+      const stopDragging=()=>{dragging=false;splitter.classList.remove('dragging');};
+      splitter.addEventListener('pointerup',stopDragging);
+      splitter.addEventListener('pointercancel',stopDragging);
+      splitter.addEventListener('keydown',e=>{
+        if(collapsed || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+        e.preventDefault();
+        const sidebar=parseInt(getComputedStyle(el('sidebar')).width,10)||380;
+        setSidebarWidth(sidebar+(e.key==='ArrowLeft'?25:-25));
+      });
+
+      // The stage always remains 16:9. SVG and iframe occupy the same geometry:
+      // drawings never drift when the page/window changes size.
+      const W=1600, H=900, player=el('player'), stage=el('stage'), overlay=el('annotationLayer');
+      function resizeStage() {
+        const {width:w, height:h} = player.getBoundingClientRect();
+        const usableW = Math.max(1,w-2), usableH = Math.max(1,h-2);
+        const stageW = Math.min(usableW, usableH*16/9);
+        stage.style.width = `${stageW}px`;
+        stage.style.height = `${stageW*9/16}px`;
+      }
+      new ResizeObserver(resizeStage).observe(player);
+      resizeStage();
+
+      function youtubeId(raw) {
+        try {
+          const u = new URL(raw);
+          const host = u.hostname.toLowerCase();
+          if (host === 'youtu.be' || host === 'www.youtu.be') return u.pathname.split('/')[1];
+          if (['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host)) {
+            if (u.pathname === '/watch') return u.searchParams.get('v');
+            if (/^\/(embed|shorts|live)\//.test(u.pathname)) return u.pathname.split('/')[2];
+          }
+        } catch (_) {}
+        return /^[a-zA-Z0-9_-]{11}$/.test(raw.trim()) ? raw.trim() : null;
+      }
+
+      let currentVideoId=null;
+      try { el('url').value = localStorage.getItem(VIDEO_KEY) || 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
+      catch (_) { el('url').value = 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
+
+      function loadVideo() {
+        const id = youtubeId(el('url').value);
+        if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+          alert('Inserisci un link YouTube valido.'); return;
+        }
+        try { localStorage.setItem(VIDEO_KEY, el('url').value.trim()); } catch (_) {}
+        currentVideoId = id;
+        stage.querySelector('iframe')?.remove();
+        el('placeholder')?.remove();
+        const f=document.createElement('iframe');
+        const params=new URLSearchParams({
+          autoplay:'1',mute:'1',loop:'1',playlist:id,
+          playsinline:'1',rel:'0',fs:'0',controls:'1',origin:location.origin
+        });
+        f.src=`https://www.youtube.com/embed/${encodeURIComponent(id)}?${params}`;
+        f.title='Battlemap YouTube';
+        f.allow='autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope';
+        f.referrerPolicy='strict-origin-when-cross-origin';
+        stage.insertBefore(f, overlay);
+        loadAnnotations();
+        setTool('video');
+        renderFavorites(favorites.some(x=>x.id===id)?id:'');
+        el('notice').textContent = location.protocol==='https:'
+          ? 'Video caricato. Per disegnare scegli Penna o Icona; per usare i controlli YouTube scegli Video.'
+          : 'Per evitare l’errore 153 di YouTube, usa la pagina online HTTPS. Disegni e icone funzionano comunque.';
+      }
+      el('load').addEventListener('click', loadVideo);
+      el('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
+      el('fullscreen').addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch (_) { alert('Schermo intero non disponibile in questo browser.'); }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        el('fullscreen').textContent = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
+        resizeStage();
+      });
+
+      // All geometry is in SVG viewBox coordinates; marker positions are stored
+      // per YouTube ID, so a different battlemap has different annotations.
+      const annoKey = () => `nova_frame_annotations_v1_${currentVideoId}`;
+      let items=[],history=[],tool='video',active=null;
+      const markerStyles = {
+        hero:   {symbol:'◆',fill:'#27644e',stroke:'#76ecc2'},
+        enemy:  {symbol:'⚔',fill:'#853741',stroke:'#ff9b9b'},
+        target: {symbol:'★',fill:'#73541d',stroke:'#ffdc82'},
+        danger: {symbol:'!',fill:'#793822',stroke:'#ffb48a'},
+        point:  {symbol:'●',fill:'#21517a',stroke:'#93cfff'}
+      };
+
+      function loadAnnotations() {
+        history=[];
+        items=[];
+        if (currentVideoId) {
+          try {
+            const saved=JSON.parse(localStorage.getItem(annoKey()) || '[]');
+            if (Array.isArray(saved)) items=saved.filter(x => x && ['stroke','marker'].includes(x.type)).slice(0,350);
+          } catch (_) {}
+        }
+        draw();
+      }
+      function saveAnnotations() {
+        if (!currentVideoId) return;
+        try { localStorage.setItem(annoKey(), JSON.stringify(items)); }
+        catch (_) { el('notice').textContent = 'Limite di memoria raggiunto: non posso salvare altre annotazioni.'; }
+      }
+      function saveHistory() {
+        history.push(JSON.stringify(items));
+        if (history.length > 40) history.shift();
+        updateUndo();
+      }
+      function updateUndo(){ el('undo').disabled = history.length === 0; }
+
+      const svgNS='http://www.w3.org/2000/svg';
+      const node = (tag,attrs) => {
+        const n=document.createElementNS(svgNS,tag);
+        for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,String(v));
+        return n;
+      };
+      const clamp = (v, min, max) => Math.min(max,Math.max(min,v));
+      const position = e => {
+        const rect=overlay.getBoundingClientRect();
+        return [clamp((e.clientX-rect.left)*W/rect.width,0,W),clamp((e.clientY-rect.top)*H/rect.height,0,H)];
+      };
+      function draw() {
+        const frag=document.createDocumentFragment();
+        for (const item of items) {
+          if (item.type==='stroke' && Array.isArray(item.points) && item.points.length) {
+            const d=item.points.map((p,i)=>(i?'L':'M') + p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+            const path=node('path',{'data-anno-id':item.id,d,fill:'none',stroke:item.color||'#ffcf66','stroke-width':item.width||6,
+              'stroke-linecap':'round','stroke-linejoin':'round'});
+            frag.append(path);
+          } else if (item.type==='marker') {
+            const style=markerStyles[item.marker]||markerStyles.point;
+            const x=Number(item.x),y=Number(item.y);
+            if (!Number.isFinite(x)||!Number.isFinite(y)) continue;
+            const group=node('g',{'data-anno-id':item.id,transform:`translate(${x} ${y})`});
+            group.append(node('circle',{r:30,fill:'#07101bd9',stroke:'#07101b','stroke-width':4}));
+            group.append(node('circle',{r:26,fill:style.fill,stroke:style.stroke,'stroke-width':4}));
+            const icon=node('text',{x:0,y:2,fill:'#fff','font-family':'Arial, sans-serif','font-size':30,
+              'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'});
+            icon.textContent=style.symbol;
+            group.append(icon);frag.append(group);
+          }
+        }
+        overlay.replaceChildren(frag);
+      }
+      function setTool(t) {
+        tool=t;
+        overlay.dataset.tool=t;
+        overlay.classList.toggle('is-active',t!=='video');
+        document.querySelectorAll('.tool-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
+        el('iconType').disabled=t!=='marker';
+        el('drawColor').disabled=t!=='pen';
+      }
+      document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click',()=>setTool(b.dataset.tool)));
+      el('undo').addEventListener('click',()=>{
+        if (!history.length) return;
+        items=JSON.parse(history.pop());draw();saveAnnotations();updateUndo();
+      });
+      el('clear').addEventListener('click',()=>{
+        if (!items.length) return;
+        if (!confirm('Eliminare tutti i disegni e le icone di questa battlemap?')) return;
+        saveHistory();items=[];draw();saveAnnotations();
+      });
+
+      function pickedItem(e) {
+        const target=e.target.closest?.('[data-anno-id]');
+        return target ? items.find(x=>x.id===target.getAttribute('data-anno-id')) : null;
+      }
+      overlay.addEventListener('pointerdown', e => {
+        if (tool==='video' || !currentVideoId || (e.pointerType==='mouse' && e.button!==0)) return;
+        e.preventDefault();
+        const [x,y]=position(e);
+        const selected=pickedItem(e);
+        if (tool==='erase') {
+          if (selected) {
+            saveHistory();items=items.filter(x=>x.id!==selected.id);
+            draw();saveAnnotations();
+          }
+          return;
+        }
+        if (tool==='marker') {
+          saveHistory();
+          items.push({id:newId(),type:'marker',marker:el('iconType').value,x,y});
+          draw();saveAnnotations();
+          return;
+        }
+        if (tool==='move') {
+          if (!selected || selected.type!=='marker') return;
+          saveHistory();
+          active={kind:'move',id:selected.id,dx:selected.x-x,dy:selected.y-y,pointer:e.pointerId};
+        } else if (tool==='pen') {
+          saveHistory();
+          const item={id:newId(),type:'stroke',color:el('drawColor').value,width:7,points:[[x,y]]};
+          items.push(item);
+          active={kind:'pen',id:item.id,pointer:e.pointerId};
+          draw();
+        }
+        if (active) {
+          try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+      overlay.addEventListener('pointermove',e=>{
+        if (!active||active.pointer!==e.pointerId) return;
+        e.preventDefault();
+        const item=items.find(x=>x.id===active.id);
+        if (!item) return;
+        const [x,y]=position(e);
+        if (active.kind==='move') {
+          item.x=clamp(x+active.dx,28,W-28);
+          item.y=clamp(y+active.dy,28,H-28);
+        } else {
+          const prev=item.points[item.points.length-1];
+          if (Math.hypot(x-prev[0],y-prev[1])>=2 && item.points.length<1200) item.points.push([x,y]);
+        }
+        draw();
+      });
+      function finishPointer(e) {
+        if (!active||active.pointer!==e.pointerId) return;
+        active=null;saveAnnotations();
+      }
+      overlay.addEventListener('pointerup',finishPointer);
+      overlay.addEventListener('pointercancel',finishPointer);
+      updateUndo();
+      setTool('video');
+    })();
+  </script>
+</body>
+</html>
