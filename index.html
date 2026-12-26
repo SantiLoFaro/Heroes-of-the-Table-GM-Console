@@ -322,6 +322,20 @@
     .tool-separator{height:25px;border-left:1px solid var(--rim);margin-inline:2px;flex:none}
     .drawing-tools button:disabled{opacity:.42}
     .mission[data-status="completata"] input{text-decoration:none!important}
+    /* Independent drag handles keep mission text fields fully editable. */
+    .mission-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+    .mission-title-row input{min-width:0;flex:1}
+    .mission-grip{flex:0 0 34px;align-self:stretch;min-height:36px;
+      display:flex;align-items:center;justify-content:center;padding:4px;
+      color:var(--muted);background:transparent;border:1px solid transparent;
+      cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+      font-family:Arial,sans-serif;font-size:23px;line-height:1}
+    .mission-grip:hover,.mission-grip:focus-visible{border-color:var(--rim);background:var(--paper-2);color:var(--accent)}
+    .mission-grip:active{cursor:grabbing}
+    .mission.mission-dragging{opacity:.55;outline:1px dashed var(--accent)}
+    .mission.mission-drop-before{box-shadow:0 -4px 0 -1px var(--accent),0 -7px 0 -1px var(--paper)!important}
+    .mission.mission-drop-after{box-shadow:0 4px 0 -1px var(--accent),0 7px 0 -1px var(--paper)!important}
+    @media(pointer:coarse){.mission-grip{flex-basis:44px;min-height:44px}}
     .stage:fullscreen,.video-fullscreen-fallback .stage{position:fixed!important;
       top:0!important;left:0!important;transform:none!important;
       width:100vw!important;height:100dvh!important;max-width:none!important;
@@ -429,7 +443,6 @@
         <input id="drawColor" type="color" value="#ffcf66" title="Colore della penna e dei segnalini" aria-label="Colore penna e segnalini">
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="marker-btn" data-marker="star" title="Stella piena: clicca sulla mappa per inserirla" aria-label="Segnalino stella" aria-pressed="false">★</button>
-        <button type="button" class="marker-btn" data-marker="skull" title="Teschio: clicca sulla mappa per inserirlo" aria-label="Segnalino teschio" aria-pressed="false">☠</button>
         <button type="button" class="marker-btn" data-marker="cross" title="X piena: clicca sulla mappa per inserirla" aria-label="Segnalino X" aria-pressed="false">✕</button>
         <button type="button" class="marker-btn" data-marker="circle" title="Cerchio pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino cerchio" aria-pressed="false">●</button>
         <button type="button" class="marker-btn" data-marker="square" title="Quadrato pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino quadrato" aria-pressed="false">■</button>
@@ -475,6 +488,86 @@
         catch (_) { el('notice').textContent = 'Memoria browser piena: non riesco a salvare le missioni.'; }
       };
 
+      // Mission order is stored in the same array as their contents, so it
+      // survives a reload without any localStorage migration.
+      function persistMissionOrder() {
+        const byId = new Map(missions.map(m => [m.id, m]));
+        const ordered = Array.from(el('missions').children)
+          .map(card => byId.get(card.dataset.missionId)).filter(Boolean);
+        if (ordered.length !== missions.length) return;
+        missions = ordered;
+        saveMissions();
+      }
+
+      function missionArrowOrder(event, card) {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        const root = el('missions');
+        const neighbor = event.key === 'ArrowUp'
+          ? card.previousElementSibling : card.nextElementSibling;
+        if (!neighbor) return;
+        if (event.key === 'ArrowUp') root.insertBefore(card, neighbor);
+        else root.insertBefore(neighbor, card);
+        persistMissionOrder();
+        card.querySelector('.mission-grip')?.focus();
+      }
+
+      function beginMissionDrag(event, card, grip) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (!card.isConnected) return;
+        event.preventDefault();
+        const pointerId = event.pointerId;
+        const root = el('missions');
+        const startY = event.clientY;
+        let dragging = false, before = null;
+        const clearDrop = () => root.querySelectorAll('.mission').forEach(node => {
+          node.classList.remove('mission-drop-before','mission-drop-after');
+        });
+        try { grip.setPointerCapture(pointerId); } catch (_) {}
+
+        const move = e => {
+          if (e.pointerId !== pointerId) return;
+          if (!dragging && Math.abs(e.clientY - startY) < 6) return;
+          dragging = true;
+          e.preventDefault();
+          card.classList.add('mission-dragging');
+
+          // Scroll the containing list on desktop or the page on mobile.
+          const edge = 54, speed = 16;
+          if (root.scrollHeight > root.clientHeight + 3) {
+            const rect = root.getBoundingClientRect();
+            if (e.clientY < rect.top + edge) root.scrollTop -= speed;
+            else if (e.clientY > rect.bottom - edge) root.scrollTop += speed;
+          } else if (window.innerHeight) {
+            if (e.clientY < edge) window.scrollBy(0, -speed);
+            else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, speed);
+          }
+
+          const remaining = Array.from(root.children).filter(node => node !== card);
+          before = remaining.find(node => e.clientY <
+            node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2) || null;
+          clearDrop();
+          if (before) before.classList.add('mission-drop-before');
+          else remaining[remaining.length - 1]?.classList.add('mission-drop-after');
+        };
+        const finish = e => {
+          if (e.pointerId !== pointerId) return;
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', finish);
+          window.removeEventListener('pointercancel', finish);
+          card.classList.remove('mission-dragging');
+          clearDrop();
+          try { if (grip.hasPointerCapture(pointerId)) grip.releasePointerCapture(pointerId); } catch (_) {}
+          if (dragging && e.type === 'pointerup') {
+            root.insertBefore(card, before);
+            persistMissionOrder();
+          }
+        };
+        window.addEventListener('pointermove', move, {passive:false});
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+      }
+
       function renderMissions() {
         const root = el('missions'), oldScroll = root.scrollTop;
         root.replaceChildren();
@@ -482,10 +575,22 @@
           const card = document.createElement('article');
           card.className = 'mission';
           card.dataset.status = STATUS_KEYS[m.status];
+          card.dataset.missionId = m.id;
+          const titleRow = document.createElement('div');
+          titleRow.className = 'mission-title-row';
+          const grip = document.createElement('button');
+          grip.type = 'button';
+          grip.className = 'mission-grip';
+          grip.textContent = '⠿';
+          grip.title = 'Trascina per riordinare la missione; frecce Su e Giù per spostarla';
+          grip.setAttribute('aria-label', 'Riordina missione: ' + (m.title || 'senza titolo'));
+          grip.addEventListener('pointerdown', event => beginMissionDrag(event, card, grip));
+          grip.addEventListener('keydown', event => missionArrowOrder(event, card));
           const title = document.createElement('input');
           title.placeholder = 'Titolo missione';
           title.value = m.title;
-          title.addEventListener('input', () => { m.title = title.value; saveMissions(); });
+          title.addEventListener('input', () => { m.title = title.value; grip.setAttribute('aria-label','Riordina missione: ' + (m.title || 'senza titolo')); saveMissions(); });
+          titleRow.append(grip, title);
           const desc = document.createElement('textarea');
           desc.placeholder = 'Descrizione e obiettivi della missione…';
           desc.value = m.description;
@@ -510,7 +615,7 @@
               saveMissions(); renderMissions();
             }
           });
-              bottom.append(sel, del); card.append(title, desc, bottom); root.append(card);
+          bottom.append(sel, del); card.append(titleRow, desc, bottom); root.append(card);
         }
         root.scrollTop = oldScroll;
         const completed = missions.filter(x => x.status === 'Completata').length;
