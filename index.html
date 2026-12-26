@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nova Frame — Mission Control v1.4.1</title>
+  <title>Nova Frame — Mission Control</title>
   <style>
     :root{
       color-scheme: dark;
@@ -60,7 +60,7 @@
     .mission input,.mission textarea,.mission select{background:rgba(6,12,19,.25);border-color:rgba(211,228,245,.25);color:#f4f8fc}
     .mission input{font-weight:650;width:100%}
     .mission textarea{width:100%;resize:vertical;min-height:68px;font-size:13px}
-    .mission[data-status="completata"] input{text-decoration:line-through;color:#d4f5e4}
+    .mission[data-status="completata"] input{color:#d4f5e4}
     .mission[data-status="fallita"] input{color:#ffe6e7}
     .missionbottom{display:flex;gap:8px;justify-content:space-between;align-items:center}
     .mission select{flex:1;font-size:13px}
@@ -151,18 +151,18 @@
     .draw-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
     .draw-top button{font-size:12px}
     .drawing-tools[hidden],[hidden]{display:none!important}
-    .status-label{display:none;color:#f5f1e6;font-size:12px;font-weight:650;padding:7px 10px;border:1px solid #ffffff5c;border-radius:6px;min-width:100px;text-align:center}
-    body.presentation .status-label{display:inline-flex;justify-content:center}
-    body.presentation .missionbottom select,body.presentation .missionbottom .danger,body.presentation #add{display:none}
-    body.presentation .mission input,body.presentation .mission textarea{border-color:transparent;background:transparent;pointer-events:none;padding-left:0;padding-right:0;resize:none}
-    body.presentation .mission textarea{min-height:0;height:initial;overflow:auto}
-    body.presentation .missionbottom{justify-content:flex-end}
-    body.presentation .controls,body.presentation .draw-top,body.presentation .drawing-tools,body.presentation #notice{display:none!important}
-    body.presentation .sidebarhead{border-bottom-color:transparent}
-    body.presentation .video-area{padding:9px;gap:0}
-    body.presentation .mission{pointer-events:none}
-    body.presentation .mission .status-label{pointer-events:none}
-    body.presentation .sidebar{padding:15px}
+
+
+
+
+
+
+
+
+
+
+
+
     .header-actions button{font-size:13px;padding:8px 11px}
     @media(max-width:980px){header small{display:none}}
     @media(max-width:780px){
@@ -185,7 +185,7 @@
     }
 
 
-    /* v1.4.1 — Mobile-first fixes, without changing desktop or saved data. */
+    /* Mobile-first fixes, retaining saved data. */
     html,body{width:100%;max-width:100%;overflow-x:clip}
     body{min-width:0}
     .layout,.video-area,.sidebar,.controls,.video-inputs,.favorites-row,.player{min-width:0;max-width:100%}
@@ -201,10 +201,10 @@
       .header-actions .favorite-label{display:none}
       .header-actions #theme{width:100%;max-width:100%;min-width:0;padding:9px 7px;font-size:13px}
       .header-actions #sidebarToggle{min-width:0;white-space:normal;line-height:1.2;padding:9px 7px}
-      .header-actions #present{grid-column:1/-1;min-width:0;padding:9px}
+
       .layout,body.sidebar-hidden .layout{display:flex;flex-direction:column;height:auto!important;min-height:0!important;width:100%}
       .splitter{display:none!important}
-      .video-area,body.presentation .video-area{width:100%;height:auto!important;min-height:0!important;padding:10px 12px 12px;gap:10px}
+      .video-area{width:100%;height:auto!important;min-height:0!important;padding:10px 12px 12px;gap:10px}
       .player{flex:none!important;align-self:stretch;width:100%;height:auto!important;min-height:0!important;aspect-ratio:16/9;border-radius:8px}
       .controls{display:flex;flex-direction:column;gap:8px;width:100%}
       .video-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
@@ -222,7 +222,7 @@
       .drawing-tools select{min-height:42px;flex:1;max-width:100%;font-size:14px}
       .drawing-tools input[type=color]{height:42px;width:52px}
       .hint{font-size:12px;overflow-wrap:anywhere}
-      .sidebar,body.presentation .sidebar{width:100%;min-width:0;min-height:0!important;max-width:none;padding:14px 12px 28px;border-top:1px solid var(--rim);border-left:0}
+      .sidebar{width:100%;min-width:0;min-height:0!important;max-width:none;padding:14px 12px 28px;border-top:1px solid var(--rim);border-left:0}
       .sidebarhead{gap:10px}
       .sidebar h2{font-size:19px}
       .sidebarhead button{flex-shrink:0;min-height:42px}
@@ -233,7 +233,7 @@
       .missionbottom{gap:8px}
       .missionbottom select{min-width:0;min-height:42px}
       .missionbottom button{min-height:42px}
-      body.presentation .mission textarea{font-size:15px}
+
       :fullscreen .layout{height:auto!important;min-height:0!important}
     }
     /* In phone landscape, fit the map in the short screen and allow natural page scrolling. */
@@ -243,17 +243,138 @@
     }
     @media(max-width:370px){
       header{padding:9px 10px}
-      .video-area,body.presentation .video-area{padding:9px 10px}
-      .sidebar,body.presentation .sidebar{padding:12px 10px 25px}
+      .video-area{padding:9px 10px}
+      .sidebar{padding:12px 10px 25px}
       .sidebar h2{font-size:17px}
       .draw-top button{font-size:12px}
     }
 
+
+
+    /* v1.5: restrained theme language and compact game-master interface. */
+    body{
+      --accent:#68aaff;
+      --accent-hover:#254e7c;
+      --rim:#2c4260;
+      --paper:#0e1929;
+      --paper-2:#142337;
+      --field:#0c1828;
+      --ink:#e7f0ff;
+      --muted:#a5b8d1;
+      --hero-font:Inter,'Segoe UI',Arial,sans-serif;
+      --copy-font:Inter,'Segoe UI',Arial,sans-serif;
+      background:linear-gradient(145deg,#080d16,#111d2c 80%,#0b1420);
+      background-attachment:fixed;
+    }
+    body[data-theme="fantasy"]{
+      --accent:#e0b56d;
+      --accent-hover:#765634;
+      --rim:#5a4934;
+      --paper:#201c18;
+      --paper-2:#2b251e;
+      --field:#211d19;
+      --ink:#f3e8d4;
+      --muted:#bca787;
+      --hero-font:Georgia,'Palatino Linotype',serif;
+      --copy-font:Inter,'Segoe UI',Arial,sans-serif;
+      background:linear-gradient(155deg,#15120f,#252018 78%,#171411);
+      background-attachment:fixed;
+    }
+    header{background:var(--paper);border-bottom:1px solid var(--rim);min-height:64px;
+      box-shadow:0 2px 13px #00000028;padding:12px 18px;}
+    .brand-title strong{font-family:var(--hero-font);font-weight:750;letter-spacing:.085em;font-size:15px;line-height:1.2}
+    body[data-theme="fantasy"] .brand-title strong{font-size:17px;font-weight:650;letter-spacing:.028em}
+    .brand-accent{color:var(--accent)}
+    .header-actions{gap:12px}
+    .header-actions select{width:160px;font-size:13px}
+    .header-actions button{font-size:13px;font-weight:550}
+    .sidebar{background:var(--paper);border-left:0}
+    .sidebar h2{font-size:19px;letter-spacing:.01em}
+    body[data-theme="fantasy"] .sidebar h2::before{content:none!important}
+    .sidebarhead{border-bottom:1px solid var(--rim)}
+    .video-area{background:transparent!important;padding:16px;gap:12px}
+    .player{border:1px solid var(--rim);border-radius:11px;box-shadow:none;background:#05080c}
+    .controls{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);
+      gap:12px;align-items:stretch}
+    .video-card{border:1px solid var(--rim);background:var(--paper);border-radius:10px;
+      padding:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
+    body[data-theme="fantasy"] .video-card{border-radius:7px}
+    .card-label{text-transform:uppercase;letter-spacing:.11em;font-weight:700;font-size:10px;color:var(--muted)}
+    .label-icon{color:var(--accent);font-size:12px;margin-right:5px}
+    .video-inputs,.favorites-row{display:flex;flex-wrap:nowrap;gap:7px;width:100%;min-width:0}
+    .video-inputs>input{flex:1;min-width:90px;font-size:13px;height:40px}
+    .video-inputs>button,.favorites-row button{font-size:12px;flex-shrink:0;height:40px;padding:8px 11px}
+    .favorites-row select{min-width:80px;flex:1;max-width:none;font-size:13px;height:40px}
+    .favorite-label{font-size:12px}
+    button{border-radius:6px}
+    .primary{background:var(--accent-hover);border-color:var(--accent)}
+    #load{background:var(--accent-hover);color:var(--ink)}
+    .draw-top{padding:3px 1px}
+    .draw-top .tool-label{letter-spacing:.02em}
+    .drawing-tools{gap:6px;background:var(--paper);border:1px solid var(--rim);border-radius:9px;
+      padding:9px;min-width:0;align-items:center;}
+    .drawing-tools button{border-radius:6px;min-height:36px;font-size:12px;padding:7px 10px}
+    .drawing-tools .marker-btn{font-family:Arial,'Segoe UI Symbol',sans-serif;font-size:21px;
+      font-weight:700;line-height:1;padding:5px 7px;min-width:35px;color:var(--ink)}
+    .drawing-tools .marker-btn[aria-pressed="true"]{background:var(--accent-hover);
+      outline:1px solid var(--accent);color:#fff}
+    .drawing-tools input[type=color]{height:34px;width:39px;margin-left:-3px;border-radius:6px;padding:3px}
+    .tool-separator{height:25px;border-left:1px solid var(--rim);margin-inline:2px;flex:none}
+    .drawing-tools button:disabled{opacity:.42}
+    .mission[data-status="completata"] input{text-decoration:none!important}
+    .stage:fullscreen,.video-fullscreen-fallback .stage{position:fixed!important;
+      top:0!important;left:0!important;transform:none!important;
+      width:100vw!important;height:100dvh!important;max-width:none!important;
+      aspect-ratio:auto!important;background:#000!important;
+      border:0!important;z-index:99999!important;}
+    .stage:fullscreen iframe,.video-fullscreen-fallback .stage iframe{width:100%;height:100%;}
+    .video-fullscreen-fallback{overflow:hidden!important}
+    .stage-exit{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top));
+      right:calc(10px + env(safe-area-inset-right));z-index:10;
+      width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ffffff44;
+      background:#080d18bb;color:white;font-size:19px;backdrop-filter:blur(8px);}
+    .stage:fullscreen .stage-exit,.video-fullscreen-fallback .stage .stage-exit{display:block}
+    .stage-exit[hidden]{display:none!important}
+    @media(hover:hover) and (pointer:fine){
+      .stage:fullscreen .stage-exit{opacity:0;transition:opacity .15s}
+      .stage:fullscreen:hover .stage-exit,.stage:fullscreen .stage-exit:focus-visible{opacity:1}
+    }
+    @media (max-width:1120px) and (min-width:861px){
+      .controls{grid-template-columns:1fr}
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      header{padding:10px 12px;min-height:0}
+      .header-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+      .header-actions #theme{width:100%;min-width:0;max-width:none;height:42px;font-size:14px}
+      .header-actions #sidebarToggle{min-width:0;height:42px}
+      .controls{display:flex;flex-direction:column;gap:10px}
+      .load-card{order:-1}
+      .video-card{padding:11px;gap:9px}
+      .video-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .video-inputs input{grid-column:1/-1;width:100%;min-width:0;min-height:42px;font-size:16px}
+      .video-inputs button{min-width:0;height:42px;white-space:normal;padding:7px 5px}
+      .favorites-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .favorites-row select{grid-column:1/-1;width:100%;min-width:0;max-width:none;height:42px;font-size:16px}
+      .favorites-row button{height:42px;min-width:0;white-space:normal}
+      .drawing-tools{display:flex;flex-wrap:wrap;gap:6px}
+      .drawing-tools button{min-height:42px}
+      .drawing-tools .marker-btn{min-width:43px;min-height:43px;flex:0 0 auto}
+      .drawing-tools input[type=color]{height:42px;width:44px}
+      .tool-separator{height:30px}
+      .video-area{padding:10px!important;gap:10px}
+      .sidebar{padding:13px 10px 25px!important}
+      .player{border-radius:8px}
+    }
+    @media(max-width:420px){
+      .brand-title strong{font-size:12px}
+      body[data-theme="fantasy"] .brand-title strong{font-size:15px}
+      .drawing-tools .marker-btn{min-width:40px}
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong><small> &nbsp;·&nbsp; v1.4.1</small></div>
+    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong></div>
     <div class="header-actions">
       <label class="favorite-label" for="theme">Stile</label>
       <select id="theme" aria-label="Tema grafico">
@@ -261,7 +382,6 @@
         <option value="fantasy">Fantasy</option>
       </select>
       <button id="sidebarToggle" title="Mostra o nascondi il registro">Nascondi missioni</button>
-      <button id="present" class="primary" aria-pressed="false">Presentazione</button>
     </div>
   </header>
   <main class="layout">
@@ -275,44 +395,51 @@
           <svg id="annotationLayer" class="annotation-layer" data-tool="video"
                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
                preserveAspectRatio="xMidYMid meet" aria-label="Disegni e segnalini sulla battlemap"></svg>
+          <button type="button" class="stage-exit" id="exitFullscreen" title="Esci dalla modalità schermo intero" aria-label="Esci dallo schermo intero" hidden>✕</button>
         </div>
       </div>
-      <div class="controls">
-        <div class="video-inputs">
-          <input id="url" type="url" placeholder="Incolla il link YouTube…" aria-label="Link YouTube" autocomplete="off" spellcheck="false">
-          <button class="primary" id="load">Carica video</button>
-          <button id="fullscreen">Schermo intero</button>
-        </div>
-        <div class="favorites-row">
-          <label class="favorite-label" for="favorites">★ Preferiti</label>
-          <select id="favorites" aria-label="Seleziona un video preferito"><option value="">Scegli una battlemap…</option></select>
-          <button id="saveFavorite" title="Salva il video attuale nei preferiti">＋ Salva</button>
-          <button id="removeFavorite" title="Rimuovi dai preferiti" disabled>Rimuovi</button>
-        </div>
+      <div class="controls" aria-label="Controlli battlemap">
+        <section class="video-card favorites-card" aria-label="Video preferiti">
+          <div class="card-label"><span class="label-icon">◇</span> Preferiti</div>
+          <div class="favorites-row">
+            <select id="favorites" aria-label="Seleziona un video preferito" title="Carica una battlemap salvata"><option value="">Scegli una battlemap…</option></select>
+            <button type="button" id="saveFavorite" title="Salva il video attuale nei preferiti" aria-label="Salva video nei preferiti">＋ Salva</button>
+            <button type="button" id="removeFavorite" title="Rimuovi il video selezionato dai preferiti" disabled>Rimuovi</button>
+          </div>
+        </section>
+        <section class="video-card load-card" aria-label="Caricamento YouTube">
+          <div class="card-label"><span class="label-icon">▶</span> Carica video YouTube</div>
+          <div class="video-inputs">
+            <input id="url" type="url" placeholder="Incolla il link YouTube…" aria-label="Link YouTube" autocomplete="off" spellcheck="false">
+            <button type="button" class="primary" id="load" title="Riproduci il video selezionato">Carica video</button>
+            <button type="button" id="fullscreen" title="Visualizza solo il video, come su YouTube">⛶ Schermo intero</button>
+          </div>
+        </section>
       </div>
       <div class="draw-top">
         <span class="tool-label">Strumenti mappa — Penna, icone, gomma</span>
         <button id="toolsToggle" type="button" aria-expanded="false" aria-controls="drawingTools">✎ Mostra strumenti</button>
       </div>
       <div class="drawing-tools" id="drawingTools" aria-label="Strumenti annotazione" hidden>
-        <span class="tool-label">Sulla mappa</span>
-        <button type="button" class="tool-btn" data-tool="video" aria-pressed="true">▶ Video</button>
-        <button type="button" class="tool-btn" data-tool="pen" aria-pressed="false">✎ Penna</button>
-        <button type="button" class="tool-btn" data-tool="marker" aria-pressed="false">⌖ Icona</button>
-        <button type="button" class="tool-btn" data-tool="move" aria-pressed="false">✥ Sposta</button>
-        <button type="button" class="tool-btn" data-tool="erase" aria-pressed="false">⌫ Gomma</button>
-        <input id="drawColor" type="color" value="#ffcf66" title="Colore penna" aria-label="Colore penna">
-        <select id="iconType" title="Tipo di icona" aria-label="Tipo di icona">
-          <option value="hero">🛡 Alleato</option>
-          <option value="enemy">⚔ Nemico</option>
-          <option value="target">★ Obiettivo</option>
-          <option value="danger">! Pericolo</option>
-          <option value="point">📍 Punto</option>
-        </select>
-        <button id="undo" type="button">↶ Annulla</button>
-        <button id="clear" type="button" class="danger">Pulisci mappa</button>
+        <button id="undo" type="button" title="Annulla l'ultima modifica alla mappa" aria-label="Annulla">↶</button>
+        <button id="redo" type="button" title="Ripeti la modifica annullata" aria-label="Ripeti">↷</button>
+        <span class="tool-separator" aria-hidden="true"></span>
+        <button type="button" class="tool-btn" data-tool="video" title="Video: torna ai controlli YouTube" aria-label="Modalità video" aria-pressed="true">▶ Video</button>
+        <button type="button" class="tool-btn" data-tool="pen" title="Penna: disegna liberamente sulla battlemap" aria-label="Penna" aria-pressed="false">✎ Penna</button>
+        <input id="drawColor" type="color" value="#ffcf66" title="Colore della penna e dei segnalini" aria-label="Colore penna e segnalini">
+        <span class="tool-separator" aria-hidden="true"></span>
+        <button type="button" class="marker-btn" data-marker="star" title="Stella piena: clicca sulla mappa per inserirla" aria-label="Segnalino stella" aria-pressed="false">★</button>
+        <button type="button" class="marker-btn" data-marker="skull" title="Teschio: clicca sulla mappa per inserirlo" aria-label="Segnalino teschio" aria-pressed="false">☠</button>
+        <button type="button" class="marker-btn" data-marker="cross" title="X piena: clicca sulla mappa per inserirla" aria-label="Segnalino X" aria-pressed="false">✕</button>
+        <button type="button" class="marker-btn" data-marker="circle" title="Cerchio pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino cerchio" aria-pressed="false">●</button>
+        <button type="button" class="marker-btn" data-marker="square" title="Quadrato pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino quadrato" aria-pressed="false">■</button>
+        <button type="button" class="marker-btn" data-marker="triangle" title="Triangolo pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino triangolo" aria-pressed="false">▲</button>
+        <span class="tool-separator" aria-hidden="true"></span>
+        <button type="button" class="tool-btn" data-tool="erase" title="Gomma: clicca su un disegno o un segnalino per eliminarlo" aria-label="Gomma" aria-pressed="false">⌫ Gomma</button>
+        <button id="clear" type="button" class="danger" title="Cancella tutti i disegni e segnalini di questo video">Pulisci mappa</button>
+        <button type="button" class="tool-btn" data-tool="move" title="Sposta: trascina un segnalino per cambiare posizione" aria-label="Sposta segnalini" aria-pressed="false">✥ Sposta</button>
       </div>
-      <p class="hint" id="notice">Le annotazioni seguono la battlemap quando ridimensioni o usi lo schermo intero. Seleziona «Video» per usare i controlli YouTube.</p>
+      <p class="hint" id="notice">Seleziona «Video» per usare i controlli YouTube. Penna e segnalini rimangono sulla mappa anche a schermo intero.</p>
     </section>
     <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Ridimensiona la colonna missioni" aria-orientation="vertical" title="Trascina per ridimensionare; usa le frecce sulla tastiera">⋮</div>
     <aside class="sidebar" id="sidebar">
@@ -383,10 +510,7 @@
               saveMissions(); renderMissions();
             }
           });
-          const statusLabel = document.createElement('span');
-          statusLabel.className = 'status-label';
-          statusLabel.textContent = m.status;
-          bottom.append(sel, statusLabel, del); card.append(title, desc, bottom); root.append(card);
+              bottom.append(sel, del); card.append(title, desc, bottom); root.append(card);
         }
         root.scrollTop = oldScroll;
         const completed = missions.filter(x => x.status === 'Completata').length;
@@ -418,22 +542,6 @@
       applyTheme(safeLoad(THEME_KEY,'modern'));
       el('theme').addEventListener('change',e=>applyTheme(e.target.value));
 
-      let presentation=false;
-      const updatePresentation = () => {
-        document.body.classList.toggle('presentation',presentation);
-        el('present').textContent=presentation ? 'Esci da presentazione' : 'Presentazione';
-        el('present').setAttribute('aria-pressed',String(presentation));
-        if (presentation) {
-          el('drawingTools').hidden=true;
-          el('toolsToggle').textContent='✎ Mostra strumenti';
-          el('toolsToggle').setAttribute('aria-expanded','false');
-          if (typeof setTool==='function') setTool('video');
-          document.querySelectorAll('.mission textarea').forEach(t=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; });
-        } else {
-          document.querySelectorAll('.mission textarea').forEach(t=>{ t.style.height=''; });
-        }
-      };
-      el('present').addEventListener('click',()=>{presentation=!presentation;updatePresentation();});
       el('toolsToggle').addEventListener('click',()=>{
         const visible=el('drawingTools').hidden;
         el('drawingTools').hidden=!visible;
@@ -531,6 +639,7 @@
       // drawings never drift when the page/window changes size.
       const W=1600, H=900, player=el('player'), stage=el('stage'), overlay=el('annotationLayer');
       function resizeStage() {
+        if (document.fullscreenElement===stage || document.body.classList.contains('video-fullscreen-fallback')) return;
         const {width:w, height:h} = player.getBoundingClientRect();
         const usableW = Math.max(1,w-2), usableH = Math.max(1,h-2);
         const stageW = Math.min(usableW, usableH*16/9);
@@ -580,26 +689,45 @@
         setTool('video');
         renderFavorites(favorites.some(x=>x.id===id)?id:'');
         el('notice').textContent = location.protocol==='https:'
-          ? 'Video caricato. Per disegnare scegli Penna o Icona; per usare i controlli YouTube scegli Video.'
+          ? 'Video caricato. Seleziona Video per i controlli YouTube; penna e segnalini per annotare.'
           : 'Per evitare l’errore 153 di YouTube, usa la pagina online HTTPS. Disegni e icone funzionano comunque.';
       }
       el('load').addEventListener('click', loadVideo);
       el('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
-      el('fullscreen').addEventListener('click', async () => {
-        try {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else await document.documentElement.requestFullscreen();
-        } catch (_) { alert('Schermo intero non disponibile in questo browser.'); }
-      });
-      document.addEventListener('fullscreenchange', () => {
-        el('fullscreen').textContent = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
+      const isFullscreen = () => document.fullscreenElement===stage || document.body.classList.contains('video-fullscreen-fallback');
+      const updateFullUI = () => {
+        el('fullscreen').textContent = isFullscreen() ? 'Esci da schermo intero' : '⛶ Schermo intero';
+        el('exitFullscreen').hidden = !isFullscreen();
         resizeStage();
+      };
+      const closeFullscreen = async () => {
+        if (document.fullscreenElement) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        }
+        document.body.classList.remove('video-fullscreen-fallback');
+        updateFullUI();
+      };
+      el('fullscreen').addEventListener('click', async () => {
+        if (isFullscreen()) { await closeFullscreen(); return; }
+        try {
+          if (!stage.requestFullscreen) throw new Error('Fullscreen API unsupported');
+          await stage.requestFullscreen();
+        } catch (_) {
+          // iOS Safari can lack arbitrary-element Fullscreen API.
+          document.body.classList.add('video-fullscreen-fallback');
+        }
+        updateFullUI();
+      });
+      el('exitFullscreen').addEventListener('click',closeFullscreen);
+      document.addEventListener('fullscreenchange',updateFullUI);
+      document.addEventListener('keydown',e=>{
+        if (e.key==='Escape' && document.body.classList.contains('video-fullscreen-fallback')) closeFullscreen();
       });
 
       // All geometry is in SVG viewBox coordinates; marker positions are stored
       // per YouTube ID, so a different battlemap has different annotations.
       const annoKey = () => `nova_frame_annotations_v1_${currentVideoId}`;
-      let items=[],history=[],tool='video',active=null;
+      let items=[],history=[],redoStack=[],tool='video',selectedMarker='star',active=null;
       const markerStyles = {
         hero:   {symbol:'◆',fill:'#27644e',stroke:'#76ecc2'},
         enemy:  {symbol:'⚔',fill:'#853741',stroke:'#ff9b9b'},
@@ -610,6 +738,7 @@
 
       function loadAnnotations() {
         history=[];
+        redoStack=[];
         items=[];
         if (currentVideoId) {
           try {
@@ -627,9 +756,13 @@
       function saveHistory() {
         history.push(JSON.stringify(items));
         if (history.length > 40) history.shift();
+        redoStack=[];
         updateUndo();
       }
-      function updateUndo(){ el('undo').disabled = history.length === 0; }
+      function updateUndo(){
+        el('undo').disabled = history.length === 0;
+        el('redo').disabled = redoStack.length === 0;
+      }
 
       const svgNS='http://www.w3.org/2000/svg';
       const node = (tag,attrs) => {
@@ -650,33 +783,71 @@
             const path=node('path',{'data-anno-id':item.id,d,fill:'none',stroke:item.color||'#ffcf66','stroke-width':item.width||6,
               'stroke-linecap':'round','stroke-linejoin':'round'});
             frag.append(path);
+            frag.append(node('path',{'data-anno-id':item.id,d,fill:'none',stroke:'transparent','stroke-width':32,'stroke-linecap':'round','pointer-events':'stroke'}));
           } else if (item.type==='marker') {
             const style=markerStyles[item.marker]||markerStyles.point;
             const x=Number(item.x),y=Number(item.y);
             if (!Number.isFinite(x)||!Number.isFinite(y)) continue;
             const group=node('g',{'data-anno-id':item.id,transform:`translate(${x} ${y})`});
-            group.append(node('circle',{r:30,fill:'#07101bd9',stroke:'#07101b','stroke-width':4}));
-            group.append(node('circle',{r:26,fill:style.fill,stroke:style.stroke,'stroke-width':4}));
-            const icon=node('text',{x:0,y:2,fill:'#fff','font-family':'Arial, sans-serif','font-size':30,
-              'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'});
-            icon.textContent=style.symbol;
-            group.append(icon);frag.append(group);
+            // Transparent 66px hit area keeps marker editing easy at all zoom levels.
+            group.append(node('circle',{r:34,fill:'transparent','pointer-events':'all'}));
+            const solid=item.color||'#ffcb69';
+            const ink='#050c15';
+            const common={fill:solid,stroke:ink,'stroke-width':3,'stroke-linejoin':'round'};
+            if (item.marker==='star') {
+              const pts=Array.from({length:10},(_,i)=>{
+                const angle=-Math.PI/2 + i*Math.PI/5;
+                const radius=i%2===0?29:12;
+                return (Math.cos(angle)*radius).toFixed(1)+','+(Math.sin(angle)*radius).toFixed(1);
+              }).join(' ');
+              group.append(node('polygon',{points:pts,...common}));
+            } else if (item.marker==='circle') {
+              group.append(node('circle',{r:24,...common}));
+            } else if (item.marker==='square') {
+              group.append(node('rect',{x:-23,y:-23,width:46,height:46,rx:2,...common}));
+            } else if (item.marker==='triangle') {
+              group.append(node('polygon',{points:'0,-28 -28,23 28,23',...common}));
+            } else if (item.marker==='cross') {
+              group.append(node('path',{d:'M -22 -12 L -12 -22 L 0 -10 L 12 -22 L 22 -12 L 10 0 L 22 12 L 12 22 L 0 10 L -12 22 L -22 12 L -10 0 Z',...common}));
+            } else if (item.marker==='skull') {
+              const skull=node('text',{x:0,y:3,fill:solid,stroke:ink,'stroke-width':1,
+                'paint-order':'stroke fill','font-family':'Georgia, serif','font-size':57,
+                'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'});
+              skull.textContent='☠';
+              group.append(skull);
+            } else {
+              // Legacy markers are preserved for existing saved battlemap data.
+              group.append(node('circle',{r:26,fill:style.fill,stroke:style.stroke,'stroke-width':4}));
+              const icon=node('text',{x:0,y:2,fill:'#fff','font-family':'Arial, sans-serif','font-size':30,
+                'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'});
+              icon.textContent=style.symbol;
+              group.append(icon);
+            }
+            frag.append(group);
           }
         }
         overlay.replaceChildren(frag);
       }
-      function setTool(t) {
+      function setTool(t,marker) {
         tool=t;
+        if (marker) selectedMarker=marker;
         overlay.dataset.tool=t;
         overlay.classList.toggle('is-active',t!=='video');
         document.querySelectorAll('.tool-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
-        el('iconType').disabled=t!=='marker';
-        el('drawColor').disabled=t!=='pen';
+        document.querySelectorAll('.marker-btn').forEach(b=>b.setAttribute('aria-pressed',String(t==='marker' && b.dataset.marker===selectedMarker)));
+        el('drawColor').disabled=false; // Reused for both pen strokes and icons.
       }
       document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click',()=>setTool(b.dataset.tool)));
+      document.querySelectorAll('.marker-btn').forEach(b => b.addEventListener('click',()=>setTool('marker',b.dataset.marker)));
       el('undo').addEventListener('click',()=>{
         if (!history.length) return;
+        redoStack.push(JSON.stringify(items));
         items=JSON.parse(history.pop());draw();saveAnnotations();updateUndo();
+      });
+      el('redo').addEventListener('click',()=>{
+        if (!redoStack.length) return;
+        history.push(JSON.stringify(items));
+        items=JSON.parse(redoStack.pop());draw();saveAnnotations();updateUndo();
       });
       el('clear').addEventListener('click',()=>{
         if (!items.length) return;
@@ -702,7 +873,7 @@
         }
         if (tool==='marker') {
           saveHistory();
-          items.push({id:newId(),type:'marker',marker:el('iconType').value,x,y});
+          items.push({id:newId(),type:'marker',marker:selectedMarker,color:el('drawColor').value,x,y});
           draw();saveAnnotations();
           return;
         }
