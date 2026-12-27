@@ -2023,8 +2023,8 @@
       <div class="tools-reveal" id="toolsReveal">
         <div class="tools-reveal-inner">
           <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools">
-        <button id="undo" type="button" title="Undo last map edit" aria-label="Undo">↶</button>
-        <button id="redo" type="button" title="Redo last undone edit" aria-label="Redo">↷</button>
+        <button id="undo" type="button" title="Undo last map edit (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button id="redo" type="button" title="Redo last undone edit (Ctrl+Y)" aria-label="Redo">↷</button>
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="tool-btn" data-tool="video" title="Video mode: use the YouTube player controls" aria-label="Video mode" aria-pressed="true">▶ Video</button>
         <button type="button" class="tool-btn" data-tool="pen" title="Draw freehand on the battlemap" aria-label="Pen tool" aria-pressed="false">✎ Draw</button>
@@ -2888,6 +2888,19 @@
         if (!redoStack.length) return;
         history.push(JSON.stringify(items));
         items=JSON.parse(redoStack.pop());draw();saveAnnotations();updateUndo();
+      });
+      // Keyboard history shortcuts: Ctrl+Z / Ctrl+Y on Windows and Linux,
+      // and Cmd+Z / Cmd+Shift+Z on macOS. Leave text editing to the browser.
+      document.addEventListener('keydown',e=>{
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || active) return;
+        if (e.target?.closest?.('input,textarea,select,[contenteditable],[role="textbox"]')) return;
+        const key=e.key.toLowerCase();
+        const undoKey=key==='z' && !e.shiftKey;
+        const redoKey=(key==='y' && !e.shiftKey) || (key==='z' && e.shiftKey);
+        if (!undoKey && !redoKey) return;
+        if (!currentVideoId || (undoKey ? !history.length : !redoStack.length)) return;
+        e.preventDefault();
+        el(undoKey?'undo':'redo').click();
       });
       el('clear').addEventListener('click',()=>{
         toolHelp('Clear Map — erase all drawings and markers from this video.');
