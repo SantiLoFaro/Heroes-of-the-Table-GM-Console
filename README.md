@@ -11,6 +11,10 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.2.1: drawing touch-up after QA
+
+An audit of the published app confirmed the two themes, 84/14 catalog grouping, map selection, objective editing, tool visibility, annotations, undo/redo and fullscreen. The Draw tool now renders a visible, erasable dot for a single tap instead of retaining an invisible zero-length stroke. The visual design and existing localStorage keys remain unchanged.
+
 ## Version 2.2: illustrated Fantasy background
 
 The **Fantasy** theme now uses the user-approved antique world map artwork from `assets/fantasy-background.webp` (optimized for lightweight loading). The map is shown on the page, Objectives panel, control panel and map header, replacing the older procedural illustrated background. Contrast overlays preserve readability. The **Modern** theme is unchanged.
