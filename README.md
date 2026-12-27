@@ -43,7 +43,7 @@ Published using **GitHub Pages** from the `main` branch at the repository root.
 
 ## Project status
 
-**Version 1.7 — cinematic interface redesign.** YouTube embeds can be affected by third-party playback restrictions, including player error 153; successful video playback must be validated on the published HTTPS site.
+**Version 1.8 — cinematic UI microinteractions.** Sci-Fi now has lightweight CSS scanning lines, status LEDs, and subtle frame illumination. Fantasy adds soft gold focus, hover, and touch feedback. Objective status changes animate briefly, and mobile tool selections display contextual English explanations. All ambient motion honors the operating system's reduced-motion preference. YouTube embeds can be affected by third-party playback restrictions, including player error 153; successful video playback must be validated on the published HTTPS site.
 
 ---
 
