@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nova Frame | Tactical Console / War Table</title>
+  <meta name="application-name" content="Heroes of the Table">
+  <meta name="apple-mobile-web-app-title" content="Heroes of the Table">
+  <meta name="description" content="Heroes of the Table — battlemap display, map tools and objective tracking for tabletop RPG sessions.">
+  <meta property="og:title" content="Heroes of the Table">
+  <meta property="og:description" content="Animated and local battle maps, tactical annotations, objectives and a fullscreen GM war table.">
+  <title>Heroes of the Table</title>
   <style>
     :root{
       color-scheme: dark;
@@ -1904,11 +1909,35 @@
       .local-load-note{font-size:11px}
     }
 
+
+    /* Heroes of the Table wordmark: adjusted to fit both the Sci-Fi and
+       Fantasy top bars without changing controls or mobile navigation. */
+    .brand-title strong{
+      font-size:clamp(13px,1.3vw,16px);
+      letter-spacing:.075em;
+    }
+    body[data-theme="fantasy"] .brand-title strong{
+      font-size:clamp(15px,1.55vw,19px);
+      letter-spacing:.017em;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      .brand-title strong{
+        font-size:13px;
+        letter-spacing:.035em;
+        white-space:normal;
+      }
+      body[data-theme="fantasy"] .brand-title strong{font-size:16px}
+    }
+    @media(max-width:370px){
+      .brand-title strong{font-size:12px}
+      body[data-theme="fantasy"] .brand-title strong{font-size:14px}
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong></div>
+    <div class="brand-title"><strong>HEROES OF THE TABLE <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong></div>
     <div class="header-actions">
       <label class="favorite-label" for="theme">THEME</label>
       <select id="theme" aria-label="Visual theme">
@@ -1973,7 +2002,7 @@
             <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
           </div>
           <div class="local-load-row">
-            <button type="button" id="loadLocal" title="Choose a video or image from your computer">From Computer</button>
+            <button type="button" id="loadLocal" title="Choose a video or image from this device">Load File</button>
             <span class="local-load-note">Videos or images · stays on your device</span>
             <input id="localFile" type="file"
                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,video/mp4,video/webm,video/ogg,video/quicktime,.mov,.m4v"
@@ -2232,7 +2261,7 @@
         el('add').textContent = fantasy ? '+ New Quest' : '+ New Mission';
         const placeholderTitle = el('placeholderHeading');
         if (placeholderTitle) placeholderTitle.textContent = fantasy ? 'THE WAR MAP' : 'BATTLEMAP DISPLAY';
-        document.title = fantasy ? 'Nova Frame | War Table' : 'Nova Frame | Tactical Console';
+        document.title = 'Heroes of the Table';
         renderMissions(); // Refresh thematic placeholders without touching storage.
       };
       applyTheme(safeLoad(THEME_KEY,'modern'));
