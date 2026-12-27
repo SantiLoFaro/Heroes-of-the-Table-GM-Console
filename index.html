@@ -1354,6 +1354,42 @@
       .map-group-tabs .map-group-btn{transition:none}
     }
 
+
+    /* v2.1: Obvious map collections on all screen sizes and themes. */
+    .video-card.favorites-card{gap:9px}
+    .favorites-card .saved-map-category{display:inline-block;margin-left:5px;color:#75d0ff;font-weight:800;letter-spacing:.11em}
+    .map-group-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:44px;width:100%;margin:1px 0 2px}
+    .map-group-tabs .map-group-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;
+      padding:9px 10px;border:1px solid #41647f!important;border-radius:4px;
+      background:#081c2c!important;color:#c5d6e5!important;font-size:12px!important;font-weight:800!important;letter-spacing:.085em!important;
+      box-shadow:inset 0 0 0 1px #ffffff08!important}
+    .map-group-tabs .map-tab-icon{font-size:16px;color:#73cafa;flex:none}
+    .map-group-tabs .map-tab-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .map-group-tabs .map-group-count{min-width:24px;padding:3px 6px;border-radius:3px;background:#ffffff1a;color:inherit;
+      text-align:center;font-size:11px;letter-spacing:0;font-variant-numeric:tabular-nums}
+    .map-group-tabs .map-group-btn[data-map-group="fantasy"] .map-tab-icon{color:#e6bc76}
+    .map-group-tabs .map-group-btn[aria-pressed="true"]{
+      border-color:#73d6fc!important;color:#eafdff!important;background:linear-gradient(180deg,#1d5574,#123449)!important;
+      box-shadow:inset 0 0 0 1px #7ddaff40,0 1px 10px #287fa43d!important}
+    .map-group-tabs .map-group-btn[data-map-group="fantasy"][aria-pressed="true"]{
+      border-color:#dfb46d!important;color:#fff0d6!important;background:linear-gradient(180deg,#75522f,#3c2b1d)!important;
+      box-shadow:inset 0 0 0 1px #f4c88854,0 1px 10px #aa7a383c!important}
+    .map-group-tabs .map-group-btn[aria-pressed="true"]::after{
+      content:'';position:absolute;bottom:0;left:8px;right:8px;height:2px;background:#8ce5ff;pointer-events:none}
+    .map-group-tabs .map-group-btn[data-map-group="fantasy"][aria-pressed="true"]::after{background:#e8c38b}
+    .map-group-tabs .map-group-btn:hover{border-color:#b3dfff!important}
+    body[data-theme="fantasy"] .favorites-card .saved-map-category{color:#eac18a}
+    body[data-theme="fantasy"] .map-group-tabs .map-group-btn{font-family:Georgia,serif!important;font-size:13px!important}
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      .map-group-tabs{min-height:48px;gap:8px}
+      .map-group-tabs .map-group-btn{min-height:48px;font-size:13px!important;letter-spacing:.055em!important}
+      body[data-theme="fantasy"] .map-group-tabs .map-group-btn{font-size:14px!important}
+    }
+    @media(max-width:370px){
+      .map-group-tabs .map-group-btn{gap:5px;padding:8px 5px}
+      .map-group-tabs .map-tab-icon{font-size:14px}
+    }
+
   </style>
 </head>
 <body>
@@ -1362,7 +1398,7 @@
     <div class="header-actions">
       <label class="favorite-label" for="theme">THEME</label>
       <select id="theme" aria-label="Visual theme">
-        <option value="modern">Sci-Fi / Tactical</option>
+        <option value="modern">Modern</option>
         <option value="fantasy">Fantasy</option>
       </select>
       <button id="sidebarToggle" title="Toggle objectives panel" aria-expanded="true">Hide Objectives</button>
@@ -1392,10 +1428,10 @@
       </div>
       <div class="controls" aria-label="Battlemap controls">
         <section class="video-card favorites-card" aria-label="Saved battlemap videos">
-          <div class="card-label"><span class="label-icon">◇</span> SAVED MAPS</div>
-          <div class="map-group-tabs" role="group" aria-label="Saved map collection">
-            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true">Modern <span id="modernMapCount" class="map-group-count">0</span></button>
-            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false">Fantasy <span id="fantasyMapCount" class="map-group-count">0</span></button>
+          <div class="card-label"><span class="label-icon">◇</span> SAVED MAPS <span class="saved-map-category" id="savedMapCategory">/ MODERN</span></div>
+          <div class="map-group-tabs" role="group" aria-label="Choose Modern or Fantasy maps">
+            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true" title="Modern, Cyberpunk, Sci-Fi, Interior, Exterior and Scrolling maps"><span class="map-tab-icon" aria-hidden="true">◇</span><span class="map-tab-name">MODERN</span><span id="modernMapCount" class="map-group-count">0</span></button>
+            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false" title="Fantasy battle maps"><span class="map-tab-icon" aria-hidden="true">✦</span><span class="map-tab-name">FANTASY</span><span id="fantasyMapCount" class="map-group-count">0</span></button>
           </div>
           <div class="favorites-row">
             <select id="favorites" aria-label="Choose a saved battlemap" title="Load a saved battlemap"><option value="">Select a saved map…</option></select>
@@ -1414,9 +1450,9 @@
       </div>
       <div class="draw-top">
         <span class="tool-label" id="toolsHeading">TACTICAL TOOLS <span class="tool-remark">/ OVERLAY CONTROLS</span></span>
-        <button id="toolsToggle" type="button" aria-expanded="false" aria-controls="drawingTools">✎ Show Tools</button>
+        <button id="toolsToggle" type="button" aria-expanded="true" aria-controls="drawingTools">✎ Hide Tools</button>
       </div>
-      <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools" hidden>
+      <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools">
         <button id="undo" type="button" title="Undo last map edit" aria-label="Undo">↶</button>
         <button id="redo" type="button" title="Redo last undone edit" aria-label="Redo">↷</button>
         <span class="tool-separator" aria-hidden="true"></span>
@@ -1745,6 +1781,7 @@
         for (const fav of favorites) totals[favoriteGroup(fav)]++;
         el('modernMapCount').textContent=String(totals.modern);
         el('fantasyMapCount').textContent=String(totals.fantasy);
+        el('savedMapCategory').textContent=activeMapGroup==='fantasy' ? '/ FANTASY' : '/ MODERN';
         document.querySelectorAll('.map-group-btn').forEach(b=>{
           b.setAttribute('aria-pressed',String(b.dataset.mapGroup===activeMapGroup));
         });
