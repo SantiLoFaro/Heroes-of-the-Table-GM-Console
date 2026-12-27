@@ -1677,6 +1677,51 @@
       body[data-theme="fantasy"] header::after{animation:none!important}
     }
 
+
+    /* v2.4: The empty battlemap itself is an accessible shortcut to Load Map.
+       Only the placeholder is interactive; real videos are unaffected. */
+    .placeholder[role="button"]{
+      pointer-events:auto!important;
+      cursor:pointer;
+      transition:box-shadow .22s ease,filter .22s ease;
+    }
+    .placeholder[role="button"]:hover{
+      box-shadow:inset 0 0 0 2px rgba(107,203,246,.54);
+      filter:brightness(1.09);
+    }
+    .placeholder[role="button"]:focus-visible{
+      outline:2px solid #78d6ff;
+      outline-offset:-5px;
+      box-shadow:inset 0 0 0 2px rgba(107,203,246,.28);
+    }
+    body[data-theme="fantasy"] .placeholder[role="button"]:hover{
+      box-shadow:inset 0 0 0 2px rgba(227,177,106,.66);
+      filter:brightness(1.09);
+    }
+    body[data-theme="fantasy"] .placeholder[role="button"]:focus-visible{
+      outline-color:#e8bc78;
+      box-shadow:inset 0 0 0 2px rgba(227,177,106,.3);
+    }
+    .load-card.is-prompted #url{
+      animation:nf-url-prompt-modern 1.45s ease-out both;
+    }
+    body[data-theme="fantasy"] .load-card.is-prompted #url{
+      animation:nf-url-prompt-fantasy 1.45s ease-out both;
+    }
+    @keyframes nf-url-prompt-modern{
+      0%,22%{border-color:#94e4ff;box-shadow:0 0 0 3px rgba(96,198,242,.5),0 0 18px rgba(45,165,215,.3)}
+      100%{border-color:#315572;box-shadow:0 0 0 0 rgba(96,198,242,0),0 0 0 rgba(45,165,215,0)}
+    }
+    @keyframes nf-url-prompt-fantasy{
+      0%,22%{border-color:#f0d39a;box-shadow:0 0 0 3px rgba(215,160,79,.54),0 0 18px rgba(175,106,38,.3)}
+      100%{border-color:#856943;box-shadow:0 0 0 0 rgba(215,160,79,0),0 0 0 rgba(175,106,38,0)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .placeholder[role="button"]{transition:none!important}
+      .load-card.is-prompted #url{animation:none!important;outline:2px solid #8bdcff;outline-offset:2px}
+      body[data-theme="fantasy"] .load-card.is-prompted #url{outline-color:#ecc284}
+    }
+
   </style>
 </head>
 <body>
@@ -1703,7 +1748,8 @@
 <path d="M10 10H890V180H10Z" stroke="#e0b475" fill="none" opacity=".72" stroke-width="1.5"/></svg><div class="map-heading"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span></div><span class="map-subheading" id="mapSubheading">FIELD VIEW • 16:9</span></div>
       <div class="player" id="player">
         <div class="stage" id="stage">
-          <div class="placeholder" id="placeholder">
+          <div class="placeholder" id="placeholder" role="button" tabindex="0"
+               aria-label="Choose a YouTube battlemap link" title="Click to enter a YouTube link">
             <strong id="placeholderHeading">BATTLEMAP DISPLAY</strong>
             <span>Add a YouTube link to display your battlemap.</span>
           </div>
@@ -2194,6 +2240,43 @@
       try { el('url').value = localStorage.getItem(VIDEO_KEY) || 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
       catch (_) { el('url').value = 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
 
+      // Only the empty battlemap acts as a shortcut. Once a video loads, the
+      // placeholder is removed and the player keeps all its usual controls.
+      const emptyMap=el('placeholder');
+      function focusBattlemapUrl() {
+        const field=el('url');
+        const loadPanel=field.closest('.load-card');
+        // Replay the short focus highlight even on repeated taps.
+        loadPanel.classList.remove('is-prompted');
+        void loadPanel.offsetWidth;
+        loadPanel.classList.add('is-prompted');
+
+        const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const bounds=field.getBoundingClientRect();
+        const offscreen=bounds.top < 24 || bounds.bottom > window.innerHeight-24;
+        if (offscreen) field.scrollIntoView({
+          behavior:prefersReducedMotion?'instant':'smooth',
+          block:'center'
+        });
+        // preventScroll avoids the default sudden jump that would interrupt
+        // the smooth scroll; select() makes pasting a new URL one action.
+        try {field.focus({preventScroll:true});} catch (_) {field.focus();}
+        field.select();
+      }
+      emptyMap.addEventListener('click',focusBattlemapUrl);
+      emptyMap.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          focusBattlemapUrl();
+        }
+      });
+      el('url').addEventListener('animationend',e=>{
+        if(e.animationName==='nf-url-prompt-modern'||
+           e.animationName==='nf-url-prompt-fantasy'){
+          el('url').closest('.load-card')?.classList.remove('is-prompted');
+        }
+      });
+
       function loadVideo() {
         const id = youtubeId(el('url').value);
         if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
@@ -2377,7 +2460,7 @@
         tool=t;
         if (marker) selectedMarker=marker;
         overlay.dataset.tool=t;
-        overlay.classList.toggle('is-active',t!=='video');
+        overlay.classList.toggle('is-active',t!=='video' && !!currentVideoId);
         document.querySelectorAll('.tool-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
         document.querySelectorAll('.marker-btn').forEach(b=>b.setAttribute('aria-pressed',String(t==='marker' && b.dataset.marker===selectedMarker)));
         el('drawColor').disabled=false; // Reused for both pen strokes and icons.
