@@ -1309,6 +1309,51 @@
       body[data-theme="fantasy"] .map-headline .map-heading{font-size:13px}
     }
 
+
+    /* v2.0: Two compact map collections instead of interior/exterior subdivisions. */
+    .map-group-tabs{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:6px;min-width:0;width:100%;
+    }
+    .map-group-tabs .map-group-btn{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      min-width:0;min-height:36px;padding:6px 9px;
+      border:1px solid #345b77;border-radius:3px;
+      background:#0b2233;color:#b5cce0;
+      font:700 12px/1.1 'Segoe UI',Inter,Arial,sans-serif;
+      letter-spacing:.025em;transition:background-color .2s,border-color .2s,color .2s;
+    }
+    .map-group-tabs .map-group-btn:hover{
+      border-color:#70bee6;background:#163850;color:#fff;
+    }
+    .map-group-tabs .map-group-btn[aria-pressed="true"]{
+      border-color:#67c9f1;color:#effaff;background:#1a5473;
+      box-shadow:inset 0 0 0 1px #91e3fd38;
+    }
+    .map-group-count{
+      padding:2px 6px;border-radius:10px;background:#ffffff16;
+      font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:0;
+    }
+    body[data-theme="fantasy"] .map-group-tabs .map-group-btn{
+      background:#2b2017;color:#d4bd9b;border-color:#785c3b;
+      font:600 14px/1.15 Georgia,serif;letter-spacing:.015em;
+    }
+    body[data-theme="fantasy"] .map-group-tabs .map-group-btn:hover{
+      border-color:#b9915d;background:#4a3422;color:#fff0d6;
+    }
+    body[data-theme="fantasy"] .map-group-tabs .map-group-btn[aria-pressed="true"]{
+      background:linear-gradient(180deg,#7a5732,#553d26);
+      border-color:#e1b778;color:#fff2d6;
+      box-shadow:inset 0 0 0 1px #e1b7784a;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      .map-group-tabs .map-group-btn{min-height:44px;font-size:13px}
+      body[data-theme="fantasy"] .map-group-tabs .map-group-btn{font-size:15px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .map-group-tabs .map-group-btn{transition:none}
+    }
+
   </style>
 </head>
 <body>
@@ -1348,6 +1393,10 @@
       <div class="controls" aria-label="Battlemap controls">
         <section class="video-card favorites-card" aria-label="Saved battlemap videos">
           <div class="card-label"><span class="label-icon">◇</span> SAVED MAPS</div>
+          <div class="map-group-tabs" role="group" aria-label="Saved map collection">
+            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true">Modern <span id="modernMapCount" class="map-group-count">0</span></button>
+            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false">Fantasy <span id="fantasyMapCount" class="map-group-count">0</span></button>
+          </div>
           <div class="favorites-row">
             <select id="favorites" aria-label="Choose a saved battlemap" title="Load a saved battlemap"><option value="">Select a saved map…</option></select>
             <button type="button" id="saveFavorite" title="Save the current battlemap" aria-label="Save battlemap">＋ Save</button>
@@ -1584,6 +1633,7 @@
       // The settings are intentionally stored only in this browser (no account/database).
       const THEME_KEY='nova_frame_theme_v1';
       const FAVORITES_KEY='nova_frame_video_favorites_v1';
+      const MAP_GROUP_KEY='nova_frame_map_group_v1';
       const CATALOG_SEEN_KEY='nova_frame_catalog_seen_v1'; // IDs already offered in the built-in catalog.
       const SIDE_KEY='nova_frame_sidebar_width_v1';
       const safeLoad = (key,def) => {try{return localStorage.getItem(key) || def;}catch(_){return def;}};
@@ -1624,6 +1674,18 @@
         if (Array.isArray(saved)) favorites=saved.filter(x=>x && typeof x.name==='string' && /^[a-zA-Z0-9_-]{11}$/.test(x.id)).slice(0,600);
       } catch(_){}
       const persistFavorites=()=>safeStore(FAVORITES_KEY,JSON.stringify(favorites));
+      const catalogGroupById=new Map();
+      let activeMapGroup=safeLoad(MAP_GROUP_KEY,document.body.dataset.theme==='fantasy'?'fantasy':'modern')==='fantasy'?'fantasy':'modern';
+      const catalogGroup=map => map.group==='fantasy'||(map.group!=='modern'&&map.category==='Fantasy')?'fantasy':'modern';
+      const favoriteGroup=fav => catalogGroupById.get(fav.id)||(fav.group==='fantasy'?'fantasy':'modern');
+      const setActiveMapGroup=(group,selectedId='')=>{
+        activeMapGroup=group==='fantasy'?'fantasy':'modern';
+        safeStore(MAP_GROUP_KEY,activeMapGroup);
+        renderFavorites(selectedId);
+      };
+      document.querySelectorAll('.map-group-btn').forEach(button=>{
+        button.addEventListener('click',()=>setActiveMapGroup(button.dataset.mapGroup));
+      });
 
       // The public channel catalog lives in maps.json and can be updated independently.
       // Every catalog ID is offered only once per browser. If a user removes a seeded
@@ -1641,10 +1703,15 @@
           for (const map of catalog.maps) {
             if (!map || !/^[a-zA-Z0-9_-]{11}$/.test(map.id) || typeof map.name!=='string') continue;
             const name=map.name.trim().slice(0,90);
-            if (!name || seen.has(map.id)) continue;
-            // Do not change any user-created name and never insert a duplicate.
+            if (!name) continue;
+            // The public catalog classifies both newly imported and previously
+            // saved maps, including older localStorage entries without a group.
+            const group=catalogGroup(map);
+            catalogGroupById.set(map.id,group);
+            if (seen.has(map.id)) continue;
+            // Do not change user-edited names and never insert duplicates.
             if (!existing.has(map.id)) {
-              favorites.push({id:map.id,name});
+              favorites.push({id:map.id,name,group});
               existing.add(map.id);
             }
             seen.add(map.id);
@@ -1653,8 +1720,8 @@
           if (changed) {
             persistFavorites();
             safeStore(CATALOG_SEEN_KEY,JSON.stringify([...seen]));
-            renderFavorites(el('favorites').value);
           }
+          renderFavorites(el('favorites').value);
         } catch (_) {
           // Offline use or a temporarily unavailable catalog: saved maps still work.
         }
@@ -1662,15 +1729,26 @@
       function renderFavorites(selectedId='') {
         const list=el('favorites');
         list.replaceChildren();
+        const displayed=favorites.filter(fav=>favoriteGroup(fav)===activeMapGroup);
         const placeholder=document.createElement('option');
-        placeholder.value='';placeholder.textContent=favorites.length?'Select a saved map…':'No saved maps yet';
+        placeholder.value='';
+        placeholder.textContent=displayed.length
+          ? 'Select a '+(activeMapGroup==='fantasy'?'Fantasy':'Modern')+' map…'
+          : 'No '+(activeMapGroup==='fantasy'?'Fantasy':'Modern')+' maps saved yet';
         list.append(placeholder);
-        for (const fav of favorites) {
+        for (const fav of displayed) {
           const option=document.createElement('option');
           option.value=fav.id;option.textContent=fav.name;
           list.append(option);
         }
-        list.value=selectedId && favorites.some(f=>f.id===selectedId)?selectedId:'';
+        const totals={modern:0,fantasy:0};
+        for (const fav of favorites) totals[favoriteGroup(fav)]++;
+        el('modernMapCount').textContent=String(totals.modern);
+        el('fantasyMapCount').textContent=String(totals.fantasy);
+        document.querySelectorAll('.map-group-btn').forEach(b=>{
+          b.setAttribute('aria-pressed',String(b.dataset.mapGroup===activeMapGroup));
+        });
+        list.value=selectedId && displayed.some(f=>f.id===selectedId)?selectedId:'';
         el('removeFavorite').disabled=!list.value;
       }
       renderFavorites();
@@ -1691,9 +1769,11 @@
         if (raw===null)return;
         const name=raw.trim().slice(0,90);
         if (!name)return;
-        if (old)old.name=name;
-        else favorites.push({id,name});
-        persistFavorites();renderFavorites(id);
+        if (old) old.name=name;
+        else favorites.push({id,name,group:catalogGroupById.get(id)||activeMapGroup});
+        persistFavorites();
+        const saved=favorites.find(x=>x.id===id);
+        setActiveMapGroup(favoriteGroup(saved),id);
       });
       el('removeFavorite').addEventListener('click',()=>{
         const id=el('favorites').value;
