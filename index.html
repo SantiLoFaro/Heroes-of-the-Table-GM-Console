@@ -1453,21 +1453,49 @@
     body[data-theme="modern"] .controls::after{display:none!important;content:none!important}
     .perimeter-track{
       position:absolute;inset:0;width:100%;height:100%;
-      display:block;overflow:visible;pointer-events:none;z-index:4;
-      color:#80d5f7;
+      pointer-events:none;z-index:4;color:#8ce0ff;
     }
-    .perimeter-beam{
-      fill:none;stroke:currentColor;stroke-width:2.2px;
-      stroke-dasharray:8 92;stroke-dashoffset:0;
-      stroke-linecap:round;
-      filter:drop-shadow(0 0 2px currentColor);
-      animation:nf-border-travel 10s linear infinite;
+    .perimeter-edge{
+      position:absolute;opacity:0;pointer-events:none;
+      filter:drop-shadow(0 0 4px currentColor);
+      animation-duration:9s;animation-timing-function:linear;
+      animation-iteration-count:infinite;
     }
-    body[data-theme="fantasy"] .perimeter-track{color:#d8aa6a}
-    body[data-theme="fantasy"] .perimeter-beam{stroke-width:1.9px;opacity:.82}
-    @keyframes nf-border-travel{
-      to{stroke-dashoffset:-100}
+    .perimeter-edge--top,.perimeter-edge--bottom{
+      height:2px;width:20%;
+      background:linear-gradient(90deg,transparent,currentColor,transparent);
     }
+    .perimeter-edge--right,.perimeter-edge--left{
+      height:22%;width:2px;
+      background:linear-gradient(180deg,transparent,currentColor,transparent);
+    }
+    .perimeter-edge--top{top:0;left:0;animation-name:nf-edge-top}
+    .perimeter-edge--right{top:0;right:0;animation-name:nf-edge-right}
+    .perimeter-edge--bottom{bottom:0;right:0;animation-name:nf-edge-bottom}
+    .perimeter-edge--left{bottom:0;left:0;animation-name:nf-edge-left}
+    @keyframes nf-edge-top{
+      0%{opacity:0;transform:translateX(-100%)}
+      1%,24%{opacity:1}
+      25%,100%{opacity:0;transform:translateX(500%)}
+    }
+    @keyframes nf-edge-right{
+      0%,25%{opacity:0;transform:translateY(-100%)}
+      26%,49%{opacity:1}
+      50%,100%{opacity:0;transform:translateY(455%)}
+    }
+    @keyframes nf-edge-bottom{
+      0%,50%{opacity:0;transform:translateX(100%)}
+      51%,74%{opacity:1}
+      75%,100%{opacity:0;transform:translateX(-500%)}
+    }
+    @keyframes nf-edge-left{
+      0%,75%{opacity:0;transform:translateY(100%)}
+      76%,99%{opacity:1}
+      100%{opacity:0;transform:translateY(-455%)}
+    }
+    body[data-theme="fantasy"] .perimeter-track{color:#e2b979}
+    body[data-theme="fantasy"] .perimeter-edge{opacity:.85}
+
 
     /* Default-open tool drawer, with a real height transition and no inert
        buttons available to tab into while closed. */
@@ -1528,7 +1556,7 @@
       }
     }
     @media(prefers-reduced-motion:reduce){
-      .perimeter-beam{animation:none!important;stroke-dasharray:0 100}
+      .perimeter-edge{animation:none!important;display:none!important}
       .layout,.sidebar,.tools-reveal{transition:none!important}
     }
 
@@ -1589,9 +1617,12 @@
             <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
           </div>
         </section>
-        <svg class="perimeter-track" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <rect class="perimeter-beam" x="0.4" y="0.4" width="99.2" height="99.2" rx="0.7" pathLength="100" vector-effect="non-scaling-stroke"/>
-        </svg>
+        <div class="perimeter-track" aria-hidden="true">
+          <span class="perimeter-edge perimeter-edge--top"></span>
+          <span class="perimeter-edge perimeter-edge--right"></span>
+          <span class="perimeter-edge perimeter-edge--bottom"></span>
+          <span class="perimeter-edge perimeter-edge--left"></span>
+        </div>
       </div>
       <div class="draw-top">
         <span class="tool-label" id="toolsHeading">TACTICAL TOOLS <span class="tool-remark">/ OVERLAY CONTROLS</span></span>
