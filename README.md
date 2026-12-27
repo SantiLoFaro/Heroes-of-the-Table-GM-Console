@@ -7,9 +7,10 @@ Heroes of the Table brings animated battle maps, session objectives, tactical an
 ## Project identity
 
 The app, browser tab, and both in-game themes use the **Heroes of the Table** name.
+The GitHub repository and future Pages URL will use **Heroes-of-the-Table-GM-Console** to distinguish the GM tool from the video channel.
 Modern remains **Tactical Console**; Fantasy remains **War Table**. The video channel and this map-management console now share one brand.
 
-> **GitHub repository rename pending:** the repository is still hosted under its previous slug, which must be renamed through GitHub **Settings → General → Repository name**. GitHub Pages project-site URLs are not automatically redirected when the repository is renamed. Once the slug is changed to `Heroes-of-the-Table` and Pages is republished, update the website link below to `https://santilofaro.github.io/Heroes-of-the-Table/`. Browser storage key names from earlier versions are intentionally kept for backwards compatibility.
+> **GitHub repository rename pending:** the repository is still hosted under its previous slug, which must be renamed through GitHub **Settings → General → Repository name**. GitHub Pages project-site URLs are not automatically redirected when the repository is renamed. Once the slug is changed to `Heroes-of-the-Table-GM-Console` and Pages is republished, update the website link below to `https://santilofaro.github.io/Heroes-of-the-Table-GM-Console/`. Browser storage key names from earlier versions are intentionally kept for backwards compatibility.
 
 ## Two immersive interfaces
 
