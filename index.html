@@ -1584,6 +1584,7 @@
       // The settings are intentionally stored only in this browser (no account/database).
       const THEME_KEY='nova_frame_theme_v1';
       const FAVORITES_KEY='nova_frame_video_favorites_v1';
+      const CATALOG_SEEN_KEY='nova_frame_catalog_seen_v1'; // IDs already offered in the built-in catalog.
       const SIDE_KEY='nova_frame_sidebar_width_v1';
       const safeLoad = (key,def) => {try{return localStorage.getItem(key) || def;}catch(_){return def;}};
       const safeStore = (key,value) => {try{localStorage.setItem(key,value);}catch(_){}};
@@ -1620,9 +1621,44 @@
       let favorites=[];
       try {
         const saved=JSON.parse(safeLoad(FAVORITES_KEY,'[]'));
-        if (Array.isArray(saved)) favorites=saved.filter(x=>x && typeof x.name==='string' && /^[a-zA-Z0-9_-]{11}$/.test(x.id)).slice(0,120);
+        if (Array.isArray(saved)) favorites=saved.filter(x=>x && typeof x.name==='string' && /^[a-zA-Z0-9_-]{11}$/.test(x.id)).slice(0,600);
       } catch(_){}
       const persistFavorites=()=>safeStore(FAVORITES_KEY,JSON.stringify(favorites));
+
+      // The public channel catalog lives in maps.json and can be updated independently.
+      // Every catalog ID is offered only once per browser. If a user removes a seeded
+      // favorite or gives it a new name, future page loads respect that decision.
+      async function loadChannelCatalog() {
+        try {
+          const response=await fetch(new URL('maps.json',document.baseURI),{cache:'no-store'});
+          if (!response.ok) return;
+          const catalog=await response.json();
+          if (!catalog || !Array.isArray(catalog.maps)) return;
+          const previous=JSON.parse(safeLoad(CATALOG_SEEN_KEY,'[]'));
+          const seen=new Set(Array.isArray(previous)?previous.filter(x=>typeof x==='string'):[]);
+          const existing=new Set(favorites.map(x=>x.id));
+          let changed=false;
+          for (const map of catalog.maps) {
+            if (!map || !/^[a-zA-Z0-9_-]{11}$/.test(map.id) || typeof map.name!=='string') continue;
+            const name=map.name.trim().slice(0,90);
+            if (!name || seen.has(map.id)) continue;
+            // Do not change any user-created name and never insert a duplicate.
+            if (!existing.has(map.id)) {
+              favorites.push({id:map.id,name});
+              existing.add(map.id);
+            }
+            seen.add(map.id);
+            changed=true;
+          }
+          if (changed) {
+            persistFavorites();
+            safeStore(CATALOG_SEEN_KEY,JSON.stringify([...seen]));
+            renderFavorites(el('favorites').value);
+          }
+        } catch (_) {
+          // Offline use or a temporarily unavailable catalog: saved maps still work.
+        }
+      }
       function renderFavorites(selectedId='') {
         const list=el('favorites');
         list.replaceChildren();
@@ -1638,6 +1674,7 @@
         el('removeFavorite').disabled=!list.value;
       }
       renderFavorites();
+      loadChannelCatalog();
       el('favorites').addEventListener('change',()=>{
         const id=el('favorites').value;
         el('removeFavorite').disabled=!id;
