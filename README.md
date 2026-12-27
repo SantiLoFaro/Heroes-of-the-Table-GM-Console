@@ -43,6 +43,8 @@ Published using **GitHub Pages** from the `main` branch at the repository root.
 
 ## Project status
 
+**Version 1.9 — thematic environmental backgrounds.** Sci-Fi uses a faint holographic technical blueprint, while Fantasy uses a dark parchment-style antique map with coastlines, mountains, and compass details. The maps are embedded as lightweight SVG data within CSS, with no external image dependencies. All prior v1.8 interactions remain intact.
+
 **Version 1.8 — cinematic UI microinteractions.** Sci-Fi now has lightweight CSS scanning lines, status LEDs, and subtle frame illumination. Fantasy adds soft gold focus, hover, and touch feedback. Objective status changes animate briefly, and mobile tool selections display contextual English explanations. All ambient motion honors the operating system's reduced-motion preference. YouTube embeds can be affected by third-party playback restrictions, including player error 153; successful video playback must be validated on the published HTTPS site.
 
 ---
