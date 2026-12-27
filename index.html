@@ -2807,7 +2807,8 @@
             const style=markerStyles[item.marker]||markerStyles.point;
             const x=Number(item.x),y=Number(item.y);
             if (!Number.isFinite(x)||!Number.isFinite(y)) continue;
-            const group=node('g',{'data-anno-id':item.id,transform:`translate(${x} ${y})`});
+            const scale=clamp(Number(item.scale)||1,1,8);
+            const group=node('g',{'data-anno-id':item.id,transform:`translate(${x} ${y}) scale(${scale})`});
             // Transparent 66px hit area keeps marker editing easy at all zoom levels.
             group.append(node('circle',{r:34,fill:'transparent','pointer-events':'all'}));
             const solid=item.color||'#ffcb69';
@@ -2868,7 +2869,7 @@
         el('drawColor').disabled=false; // Reused for both pen strokes and icons.
         const help=t==='video'?'Video — use the YouTube player controls.'
           :t==='pen'?'Draw — use your finger or pointer to draw on the map.'
-          :t==='marker'?((markerNames[selectedMarker]||'Marker')+' — tap the map to place a marker.')
+          :t==='marker'?((markerNames[selectedMarker]||'Marker')+' — tap to place; hold and drag to enlarge.')
           :t==='erase'?'Erase — tap a drawing or marker to remove it.'
           :'Move — drag a marker to reposition it.';
         toolHelp(help);
@@ -2900,7 +2901,7 @@
         return target ? items.find(x=>x.id===target.getAttribute('data-anno-id')) : null;
       }
       overlay.addEventListener('pointerdown', e => {
-        if (tool==='video' || !currentVideoId || (e.pointerType==='mouse' && e.button!==0)) return;
+        if (active || tool==='video' || !currentVideoId || (e.pointerType==='mouse' && e.button!==0)) return;
         e.preventDefault();
         const [x,y]=position(e);
         const selected=pickedItem(e);
@@ -2913,11 +2914,11 @@
         }
         if (tool==='marker') {
           saveHistory();
-          items.push({id:newId(),type:'marker',marker:selectedMarker,color:el('drawColor').value,x,y});
-          draw();saveAnnotations();
-          return;
-        }
-        if (tool==='move') {
+          const item={id:newId(),type:'marker',marker:selectedMarker,color:el('drawColor').value,x,y,scale:1};
+          items.push(item);
+          active={kind:'marker',id:item.id,pointer:e.pointerId,x,y};
+          draw();
+        } else if (tool==='move') {
           if (!selected || selected.type!=='marker') return;
           saveHistory();
           active={kind:'move',id:selected.id,dx:selected.x-x,dy:selected.y-y,pointer:e.pointerId};
@@ -2938,7 +2939,9 @@
         const item=items.find(x=>x.id===active.id);
         if (!item) return;
         const [x,y]=position(e);
-        if (active.kind==='move') {
+        if (active.kind==='marker') {
+          item.scale=clamp(Math.hypot(x-active.x,y-active.y)/29,1,8);
+        } else if (active.kind==='move') {
           item.x=clamp(x+active.dx,28,W-28);
           item.y=clamp(y+active.dy,28,H-28);
         } else {
@@ -2949,6 +2952,14 @@
       });
       function finishPointer(e) {
         if (!active||active.pointer!==e.pointerId) return;
+        if (active.kind==='marker' && e.type==='pointerup') {
+          const item=items.find(x=>x.id===active.id);
+          if (item) {
+            const [x,y]=position(e);
+            item.scale=clamp(Math.hypot(x-active.x,y-active.y)/29,1,8);
+            draw();
+          }
+        }
         active=null;saveAnnotations();
       }
       overlay.addEventListener('pointerup',finishPointer);
