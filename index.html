@@ -1049,6 +1049,127 @@
       .progress>div{transition:none!important}
     }
 
+
+    /* v1.8: lightweight CSS-only environmental animations and mobile tool help.
+       Constant effects animate only transforms/opacity; reduced-motion is respected. */
+    body[data-theme="modern"] .controls,
+    body[data-theme="modern"] .sidebarhead{position:relative}
+    body[data-theme="modern"] .controls{overflow:hidden}
+    /* A slim cyan scan passes across the controls without covering any content. */
+    body[data-theme="modern"] .controls::after{
+      content:'';position:absolute;top:0;left:-24%;height:2px;width:22%;
+      pointer-events:none;z-index:2;
+      background:linear-gradient(90deg,transparent,#63d8ff,transparent);
+      opacity:0;
+      animation:nf-panel-scan 16s linear infinite;
+      will-change:transform,opacity;
+    }
+    body[data-theme="modern"] .sidebarhead{overflow:hidden}
+    body[data-theme="modern"] .sidebarhead::after{
+      content:'';position:absolute;bottom:0;left:-25%;height:1px;width:22%;
+      pointer-events:none;
+      background:linear-gradient(90deg,transparent,#66cfff,transparent);
+      opacity:0;
+      animation:nf-panel-scan 19s linear -6s infinite;
+      will-change:transform,opacity;
+    }
+    @keyframes nf-panel-scan{
+      0%,6%{opacity:0;transform:translateX(0)}
+      12%{opacity:.9}
+      42%{opacity:.85;transform:translateX(690%)}
+      47%,100%{opacity:0;transform:translateX(690%)}
+    }
+    /* Technical status LED; one small indicator is enough. */
+    body[data-theme="modern"] .sidebarhead::before{
+      animation:nf-led-breathe 5s ease-in-out infinite;
+    }
+    @keyframes nf-led-breathe{
+      0%,100%{opacity:.55}
+      50%{opacity:1}
+    }
+    /* The existing corner marks gently brighten; video content is unchanged. */
+    body[data-theme="modern"] .player::after{
+      animation:nf-frame-corners 9s ease-in-out infinite;
+    }
+    @keyframes nf-frame-corners{
+      0%,100%{opacity:.58}
+      50%{opacity:.92}
+    }
+    /* In-progress objectives signal activity. Other states are static. */
+    body[data-theme="modern"] .mission[data-status="in-corso"]::after{
+      animation:nf-led-breathe 2.8s ease-in-out infinite;
+    }
+    body[data-theme="modern"] .mission.mission-status-changed,
+    body[data-theme="fantasy"] .mission.mission-status-changed{
+      animation:nf-state-transition .75s ease-out 1;
+    }
+    @keyframes nf-state-transition{
+      from{filter:brightness(1.24)}
+      to{filter:brightness(1)}
+    }
+    /* Fantasy is an enchanted war table, not a futuristic scanner. */
+    body[data-theme="fantasy"] .controls::after,
+    body[data-theme="fantasy"] .sidebarhead::after{display:none!important}
+    body[data-theme="fantasy"] .player::after{animation:none}
+    body[data-theme="fantasy"] .video-inputs button,
+    body[data-theme="fantasy"] .favorites-row button,
+    body[data-theme="fantasy"] .drawing-tools button,
+    body[data-theme="fantasy"] .sidebarhead #add{
+      transition:border-color .36s ease, box-shadow .36s ease,
+        background-color .36s ease,color .36s ease,transform .28s ease;
+    }
+    body[data-theme="fantasy"] .video-inputs button:hover,
+    body[data-theme="fantasy"] .video-inputs button:focus-visible,
+    body[data-theme="fantasy"] .favorites-row button:hover,
+    body[data-theme="fantasy"] .favorites-row button:focus-visible,
+    body[data-theme="fantasy"] .drawing-tools button:not(:disabled):hover,
+    body[data-theme="fantasy"] .drawing-tools button:focus-visible,
+    body[data-theme="fantasy"] .sidebarhead #add:hover,
+    body[data-theme="fantasy"] .sidebarhead #add:focus-visible{
+      border-color:#f1cb85!important;
+      box-shadow:inset 0 0 0 1px #ecc68082,0 0 13px #dca65c38!important;
+    }
+    body[data-theme="fantasy"] .player{
+      transition:border-color .45s ease,box-shadow .45s ease;
+    }
+    body[data-theme="fantasy"] .player:hover{
+      border-color:#e4bd7e!important;
+      box-shadow:0 0 0 4px #26180e,0 0 0 6px #b58b59,
+        inset 0 0 0 2px #ddbd8c,0 0 14px #c38b4e45!important;
+    }
+    /* On touch screens, selecting a tool reveals its English function. */
+    .tool-feedback{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 11px;margin-top:-3px;
+      color:#b3e8fa;background:#0d2b3c;
+      border-left:2px solid #6ccfff;border-radius:2px;
+      font:12px/1.45 'Segoe UI',Inter,Arial,sans-serif;
+    }
+    .tool-feedback[hidden]{display:none!important}
+    .tool-feedback::before{content:'ⓘ';color:#70d8ff;font-size:14px;flex:none}
+    body[data-theme="fantasy"] .tool-feedback{
+      background:#3a2819;color:#eed1a1;
+      border-left-color:#e0b56d;font:italic 13px/1.45 Georgia,serif;
+    }
+    body[data-theme="fantasy"] .tool-feedback::before{
+      content:'✧';color:#e0b56d
+    }
+    @media(prefers-reduced-motion:reduce){
+      body[data-theme="modern"] header::after,
+      body[data-theme="modern"] .controls::after,
+      body[data-theme="modern"] .sidebarhead::after,
+      body[data-theme="modern"] .map-signal,
+      body[data-theme="modern"] .sidebarhead::before,
+      body[data-theme="modern"] .player::after,
+      body[data-theme="modern"] .mission[data-status="in-corso"]::after,
+      .mission.mission-status-changed{animation:none!important}
+      body[data-theme="fantasy"] .player,
+      body[data-theme="fantasy"] .video-inputs button,
+      body[data-theme="fantasy"] .favorites-row button,
+      body[data-theme="fantasy"] .drawing-tools button,
+      body[data-theme="fantasy"] .sidebarhead #add{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
@@ -1118,6 +1239,7 @@
         <button id="clear" type="button" class="danger" title="Remove all drawings and markers from this map">Clear Map</button>
         <button type="button" class="tool-btn" data-tool="move" title="Drag a marker to reposition it" aria-label="Move markers" aria-pressed="false">✥ Move</button>
       </div>
+      <div id="toolFeedback" class="tool-feedback" role="status" aria-live="polite" hidden></div>
       <p class="hint" id="notice">Choose Video to use YouTube controls. Drawings and markers stay with the map in fullscreen.</p>
     </section>
     <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Resize objectives panel" aria-orientation="vertical" title="Drag to resize; or use the arrow keys">⋮</div>
@@ -1275,7 +1397,14 @@
           }
           sel.value = m.status;
           sel.addEventListener('change', () => {
-            m.status = sel.value; saveMissions(); renderMissions();
+            m.status = sel.value;
+            saveMissions();
+            // Update the card in place so the transition plays and editing focus is preserved.
+            card.dataset.status = STATUS_KEYS[m.status];
+            card.classList.remove('mission-status-changed');
+            void card.offsetWidth;
+            card.classList.add('mission-status-changed');
+            updateProgress();
           });
           const del = document.createElement('button');
           del.className = 'danger';
@@ -1289,6 +1418,9 @@
           bottom.append(sel, del); card.append(titleRow, desc, bottom); root.append(card);
         }
         root.scrollTop = oldScroll;
+        updateProgress();
+      }
+      function updateProgress() {
         const completed = missions.filter(x => x.status === 'Completata').length;
         el('stat').textContent = `${completed} of ${missions.length} objectives completed`;
         el('bar').style.width = (missions.length ? 100*completed/missions.length : 0) + '%';
@@ -1335,6 +1467,7 @@
         el('drawingTools').hidden=!visible;
         el('toolsToggle').textContent=visible?'✎ Hide Tools':'✎ Show Tools';
         el('toolsToggle').setAttribute('aria-expanded',String(visible));
+        if (!visible) el('toolFeedback').hidden=true;
         if (!visible && typeof setTool==='function') setTool('video');
       });
 
@@ -1616,6 +1749,13 @@
         }
         overlay.replaceChildren(frag);
       }
+      const markerNames={star:'Star',cross:'X',circle:'Circle',square:'Square',triangle:'Triangle'};
+      function toolHelp(message) {
+        // Keep the text visible until the next tool selection; no hover required.
+        const feedback=el('toolFeedback');
+        feedback.textContent=message;
+        feedback.hidden=el('drawingTools').hidden;
+      }
       function setTool(t,marker) {
         tool=t;
         if (marker) selectedMarker=marker;
@@ -1624,20 +1764,30 @@
         document.querySelectorAll('.tool-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
         document.querySelectorAll('.marker-btn').forEach(b=>b.setAttribute('aria-pressed',String(t==='marker' && b.dataset.marker===selectedMarker)));
         el('drawColor').disabled=false; // Reused for both pen strokes and icons.
+        const help=t==='video'?'Video — use the YouTube player controls.'
+          :t==='pen'?'Draw — use your finger or pointer to draw on the map.'
+          :t==='marker'?((markerNames[selectedMarker]||'Marker')+' — tap the map to place a marker.')
+          :t==='erase'?'Erase — tap a drawing or marker to remove it.'
+          :'Move — drag a marker to reposition it.';
+        toolHelp(help);
       }
       document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click',()=>setTool(b.dataset.tool)));
+      el('drawColor').addEventListener('input',()=>toolHelp('Color — selected for drawings and markers.'));
       document.querySelectorAll('.marker-btn').forEach(b => b.addEventListener('click',()=>setTool('marker',b.dataset.marker)));
       el('undo').addEventListener('click',()=>{
+        toolHelp('Undo — return to the previous map edit.');
         if (!history.length) return;
         redoStack.push(JSON.stringify(items));
         items=JSON.parse(history.pop());draw();saveAnnotations();updateUndo();
       });
       el('redo').addEventListener('click',()=>{
+        toolHelp('Redo — restore the last undone map edit.');
         if (!redoStack.length) return;
         history.push(JSON.stringify(items));
         items=JSON.parse(redoStack.pop());draw();saveAnnotations();updateUndo();
       });
       el('clear').addEventListener('click',()=>{
+        toolHelp('Clear Map — erase all drawings and markers from this video.');
         if (!items.length) return;
         if (!confirm('Clear all drawings and markers from this battlemap?')) return;
         saveHistory();items=[];draw();saveAnnotations();
