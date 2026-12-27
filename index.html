@@ -1265,6 +1265,50 @@
       }
     }
 
+
+    /* v1.9.2: A real, in-flow, high-contrast cartographic surface.
+       Unlike the former wallpaper, this illustration cannot be hidden
+       behind the video player or objective cards on small screens. */
+    .fantasy-atlas-art{display:none}
+    body[data-theme="fantasy"] .map-headline{
+      position:relative;isolation:isolate;overflow:hidden;
+      flex:0 0 88px;width:100%;height:88px;min-height:88px;
+      padding:0 19px;gap:12px;
+      border:1px solid #c09c64;border-radius:3px;
+      background:#47301f!important;
+      box-shadow:inset 0 0 0 3px #24160c,inset 0 0 0 4px #9a7245,0 5px 14px #0006;
+    }
+    body[data-theme="fantasy"] .fantasy-atlas-art{
+      display:block;position:absolute;inset:0;width:100%;height:100%;
+      z-index:0;pointer-events:none;
+    }
+    body[data-theme="fantasy"] .map-headline::after{
+      content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+      background:linear-gradient(90deg,rgba(32,19,10,.78) 0%,rgba(30,18,11,.33) 52%,rgba(28,16,10,.08) 100%);
+    }
+    body[data-theme="fantasy"] .map-headline .map-heading{
+      position:relative;z-index:2;min-width:0;
+      color:#ffdfaa;font:600 19px Georgia,'Palatino Linotype',serif;
+      letter-spacing:.025em;text-shadow:0 2px 3px #170e08;
+    }
+    body[data-theme="fantasy"] .map-headline .map-subheading{
+      display:none; /* Keep the compass unobstructed. */
+    }
+    body[data-theme="fantasy"] .map-headline .map-signal{
+      flex:none;background:#f0bb70;box-shadow:0 0 0 2px #b88d5340;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      body[data-theme="fantasy"] .map-headline{
+        flex-basis:74px;height:74px;min-height:74px;padding:0 12px;
+      }
+      body[data-theme="fantasy"] .map-headline .map-heading{
+        font-size:14px;letter-spacing:0;line-height:1.22;
+      }
+    }
+    @media(max-width:370px){
+      body[data-theme="fantasy"] .map-headline .map-heading{font-size:13px}
+    }
+
   </style>
 </head>
 <body>
@@ -1281,7 +1325,14 @@
   </header>
   <main class="layout">
     <section class="video-area">
-      <div class="map-headline"><div class="map-heading"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span></div><span class="map-subheading" id="mapSubheading">FIELD VIEW • 16:9</span></div>
+      <div class="map-headline"><svg class="fantasy-atlas-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs><linearGradient id="fantasyPaperV2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76512d"/><stop offset=".48" stop-color="#503723"/><stop offset="1" stop-color="#30231a"/></linearGradient><pattern id="fantasyFibresV2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 16L40 22M0 37L40 33" stroke="#d1a26d" stroke-width=".65" opacity=".27"/></pattern></defs>
+<rect width="900" height="190" fill="url(#fantasyPaperV2)"/><rect width="900" height="190" fill="url(#fantasyFibresV2)"/>
+<g stroke="#f1d29a" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"><path d="M-30 20C56 1 98 57 74 89S67 134 125 165 186 175 206 205M-13 9C67-2 117 44 95 86S84 129 145 159 200 171 226 197M-37 34C41 14 82 66 54 100S52 145 105 177"/><path d="M360-20C408 29 468 5 485 51S543 102 571 84 638 105 662 128M378-15C425 45 483 23 500 66S553 124 584 106 648 126 671 153"/></g>
+<g stroke="#f4d59f" stroke-width="2.8" opacity=".88" stroke-linejoin="round" fill="none"><path d="M248 130l16-34 16 34m-9 5 17-38 19 38m-73 4 15-30 18 30M393 156l15-30 16 30m-7 4 16-34 17 34M563 52l16-32 19 32m-10 5 16-37 19 37"/><path d="M328 75l9-21 11 21m-5 3 12-24 13 24"/></g>
+<g stroke="#edc58e" opacity=".77" stroke-width="1.5"><path d="M127 115c42-22 60 17 92-4s43-10 66-2m-166 15c42-22 60 17 92-4s43-10 66-2"/><path d="M472 168c44-21 64 16 94-8s66-13 87 4"/></g>
+<g transform="translate(785 91)" stroke="#ffdda5" fill="none" stroke-width="2.8" opacity=".98"><circle r="65"/><circle r="48"/><path d="M0-76V76M-76 0H76M-34-34L34 34M34-34L-34 34"/><path d="M0-57L10-10 0 0-10-10Z" fill="#edc68d"/><path d="M57 0L10 10 0 0 10-10Z"/><path d="M0 57L-10 10 0 0 10 10Z"/><path d="M-57 0L-10-10 0 0-10 10Z"/><circle r="8"/></g>
+<path d="M10 10H890V180H10Z" stroke="#e0b475" fill="none" opacity=".72" stroke-width="1.5"/></svg><div class="map-heading"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span></div><span class="map-subheading" id="mapSubheading">FIELD VIEW • 16:9</span></div>
       <div class="player" id="player">
         <div class="stage" id="stage">
           <div class="placeholder" id="placeholder">
