@@ -1862,6 +1862,48 @@
       .fullscreen-tools-toggle,.fullscreen-tools-panel{transition:none!important}
     }
 
+
+    /* v2.6: Local video/image battlemap source, with the same tools and themes.
+       Object URLs stay on the device; the existing YouTube loader is unchanged. */
+    .local-load-row{
+      display:flex;align-items:center;gap:10px;
+      min-width:0;width:100%;
+      padding-top:2px;
+    }
+    #loadLocal{
+      flex:none;min-height:36px;padding:7px 13px;
+      font-size:12px;font-weight:650;
+      background:#153d57;border:1px solid #4587aa;
+      color:#e4f5ff;border-radius:3px;
+    }
+    #loadLocal:hover,#loadLocal:focus-visible{
+      border-color:#84d5f9;background:#1f5371;
+    }
+    .local-load-note{
+      color:var(--world-sub);font-size:11px;line-height:1.35;
+      min-width:0;
+    }
+    body[data-theme="fantasy"] #loadLocal{
+      background:#523922;border-color:#bb925b;
+      color:#f3dfb9;font:600 13px Georgia,serif;
+    }
+    body[data-theme="fantasy"] #loadLocal:hover,
+    body[data-theme="fantasy"] #loadLocal:focus-visible{
+      background:#755232;border-color:#e7bd7e;
+    }
+    body[data-theme="fantasy"] .local-load-note{
+      color:#c8ab80;font:italic 11px Georgia,serif;
+    }
+    .stage .local-map-media{
+      position:absolute;inset:0;width:100%;height:100%;
+      display:block;object-fit:contain;background:#000;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      .local-load-row{flex-wrap:wrap;gap:7px;padding-top:4px}
+      #loadLocal{min-height:42px}
+      .local-load-note{font-size:11px}
+    }
+
   </style>
 </head>
 <body>
@@ -1923,12 +1965,19 @@
             <button type="button" id="removeFavorite" title="Remove the selected saved map" disabled>Remove</button>
           </div>
         </section>
-        <section class="video-card load-card" aria-label="Load YouTube battlemap">
+        <section class="video-card load-card" aria-label="Load a battlemap from YouTube or this device">
           <div class="card-label">LOAD BATTLEMAP</div>
           <div class="video-inputs">
             <input id="url" type="url" placeholder="Paste YouTube link…" aria-label="YouTube video link" autocomplete="off" spellcheck="false">
-            <button type="button" class="primary" id="load" title="Load the selected battlemap">Load Map</button>
+            <button type="button" class="primary" id="load" title="Load the selected YouTube battlemap">Load Map</button>
             <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
+          </div>
+          <div class="local-load-row">
+            <button type="button" id="loadLocal" title="Choose a video or image from your computer">From Computer</button>
+            <span class="local-load-note">Videos or images · stays on your device</span>
+            <input id="localFile" type="file"
+                   accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,video/mp4,video/webm,video/ogg,video/quicktime,.mov,.m4v"
+                   aria-label="Choose a local battlemap video or image" hidden>
           </div>
         </section>
         <div class="perimeter-track" aria-hidden="true">
@@ -2387,7 +2436,32 @@
         return /^[a-zA-Z0-9_-]{11}$/.test(raw.trim()) ? raw.trim() : null;
       }
 
-      let currentVideoId=null;
+      let currentVideoId=null; // Also identifies local maps for their annotations.
+      let localMediaUrl=null;
+      function clearStageMedia(){
+        stage.querySelectorAll('iframe,video.local-map-media,img.local-map-media')
+          .forEach(element=>{
+            if(element instanceof HTMLVideoElement) element.pause();
+            element.remove();
+          });
+        if(localMediaUrl){
+          URL.revokeObjectURL(localMediaUrl);
+          localMediaUrl=null;
+        }
+      }
+      window.addEventListener('pagehide',()=>{
+        if(localMediaUrl) URL.revokeObjectURL(localMediaUrl);
+      });
+      // Match the same local file when it is selected again, without storing
+      // any of its content. File bytes never leave the device.
+      function localMapIdentity(file){
+        const descriptor=file.name+'\0'+file.size+'\0'+file.lastModified;
+        let h=2166136261;
+        for(let i=0;i<descriptor.length;i++){
+          h=Math.imul(h^descriptor.charCodeAt(i),16777619)>>>0;
+        }
+        return 'local_'+h.toString(36)+'_'+file.size.toString(36);
+      }
       try { el('url').value = localStorage.getItem(VIDEO_KEY) || 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
       catch (_) { el('url').value = 'https://www.youtube.com/watch?v=MaPu1EDvrqs'; }
 
@@ -2434,8 +2508,9 @@
           alert('Enter a valid YouTube link.'); return;
         }
         try { localStorage.setItem(VIDEO_KEY, el('url').value.trim()); } catch (_) {}
+        clearStageMedia();
         currentVideoId = id;
-        stage.querySelector('iframe')?.remove();
+        el('saveFavorite').disabled=false;
         el('placeholder')?.remove();
         const f=document.createElement('iframe');
         const params=new URLSearchParams({
@@ -2456,6 +2531,70 @@
       }
       el('load').addEventListener('click', loadVideo);
       el('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
+
+      // The selected file is opened by the browser directly; no server or
+      // network upload, no base64 encoding, and no large localStorage writes.
+      const localFileInput=el('localFile');
+      el('loadLocal').addEventListener('click',()=>{
+        localFileInput.value=''; // Allow selecting the same file a second time.
+        localFileInput.click();
+      });
+      localFileInput.addEventListener('change',()=>{
+        const file=localFileInput.files?.[0];
+        if(!file)return;
+        const type=(file.type||'').toLowerCase();
+        const ext=file.name.split('.').pop()?.toLowerCase()||'';
+        const image=/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(type)
+          || ['png','jpg','jpeg','webp','gif','avif','bmp'].includes(ext);
+        const video=/^video\/(mp4|webm|ogg|quicktime|x-m4v)$/.test(type)
+          || ['mp4','webm','ogv','mov','m4v'].includes(ext);
+        if(!image && !video){
+          el('notice').textContent='Unsupported file. Choose an image (PNG, JPG, WebP or GIF) or a video (MP4 or WebM).';
+          return;
+        }
+        let url;
+        try{url=URL.createObjectURL(file);}
+        catch(_){
+          el('notice').textContent='Could not open this file on your device.';
+          return;
+        }
+        clearStageMedia();
+        localMediaUrl=url;
+        currentVideoId=localMapIdentity(file);
+        el('saveFavorite').disabled=true; // Local files cannot be bookmarked as YouTube URLs.
+        el('placeholder')?.remove();
+
+        const media=document.createElement(video?'video':'img');
+        media.className='local-map-media';
+        media.src=url;
+        media.setAttribute('aria-label','Local battlemap: '+file.name);
+        if(video){
+          media.controls=true;
+          media.autoplay=true;
+          media.muted=true; // Muted autoplay works without user gestures on more browsers.
+          media.loop=true;
+          media.playsInline=true;
+          media.preload='metadata';
+          media.addEventListener('loadedmetadata',()=>{
+            media.play().catch(()=>{
+              el('notice').textContent='Video ready. Press Play to start; looping is enabled.';
+            });
+          },{once:true});
+        }else{
+          media.alt='Battlemap: '+file.name;
+        }
+        media.addEventListener('error',()=>{
+          el('notice').textContent=video
+            ? 'Cannot play this video codec. Try MP4 (H.264) or WebM.'
+            : 'Cannot display this image format. Try PNG, JPG or WebP.';
+        });
+        stage.insertBefore(media,overlay);
+        loadAnnotations();
+        setTool('video');
+        renderFavorites();
+        el('notice').textContent=(video?'Local video':'Local image')+' loaded: '+file.name+
+          '. Your file stays on this device. Re-select it after a page refresh; annotations are saved in this browser.';
+      });
       // Fullscreen uses the SAME toolbar elements as the normal page: no
       // duplicated IDs, tool state, Undo history or marker data to synchronize.
       // Moving it back on exit preserves the original collapsed/expanded state.
