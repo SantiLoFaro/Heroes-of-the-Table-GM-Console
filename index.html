@@ -1560,6 +1560,57 @@
       .layout,.sidebar,.tools-reveal{transition:none!important}
     }
 
+
+    /* v2.3.2: Fantasy motion parity, using warm copper and antique gold.
+       The SAME four-sided trace and smooth drawers now receive a clearly
+       legible palette on the dark parchment background. Modern is untouched. */
+    body[data-theme="fantasy"] .perimeter-track{
+      color:#e7bd79;
+    }
+    body[data-theme="fantasy"] .perimeter-edge{
+      filter:drop-shadow(0 0 3px rgba(238,179,93,.7))
+             drop-shadow(0 0 6px rgba(181,109,43,.4));
+    }
+    body[data-theme="fantasy"] .perimeter-edge--top,
+    body[data-theme="fantasy"] .perimeter-edge--bottom{
+      height:2px;
+      background:linear-gradient(90deg,transparent 0%,#b87837 20%,#f0d19a 50%,#b87837 80%,transparent 100%);
+    }
+    body[data-theme="fantasy"] .perimeter-edge--left,
+    body[data-theme="fantasy"] .perimeter-edge--right{
+      width:2px;
+      background:linear-gradient(180deg,transparent 0%,#b87837 20%,#f0d19a 50%,#b87837 80%,transparent 100%);
+    }
+    body[data-theme="fantasy"] .tools-reveal{
+      transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),
+        opacity .29s ease, transform .38s cubic-bezier(.22,1,.36,1);
+    }
+    body[data-theme="fantasy"] .sidebar{
+      transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1),
+        visibility 0s linear 0s,padding .38s ease;
+    }
+    body[data-theme="fantasy"].sidebar-hidden .sidebar{
+      transition:opacity .26s ease,transform .38s ease,
+        visibility 0s linear .38s,padding .38s ease;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      body[data-theme="fantasy"] .sidebar{
+        transition:max-height .38s cubic-bezier(.22,1,.36,1),
+          opacity .27s ease,transform .38s ease,padding .38s ease,
+          visibility 0s linear 0s;
+      }
+      body[data-theme="fantasy"].sidebar-hidden .sidebar{
+        transition:max-height .38s cubic-bezier(.22,1,.36,1),
+          opacity .27s ease,transform .38s ease,padding .38s ease,
+          visibility 0s linear .38s;
+      }
+    }
+    @media(prefers-reduced-motion:reduce){
+      body[data-theme="fantasy"] .perimeter-edge{display:none!important}
+      body[data-theme="fantasy"] .tools-reveal,
+      body[data-theme="fantasy"] .sidebar{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
