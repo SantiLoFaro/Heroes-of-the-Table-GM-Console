@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nova Frame — Mission Control</title>
+  <title>Nova Frame | Tactical Console / War Table</title>
   <style>
     :root{
       color-scheme: dark;
@@ -637,80 +637,493 @@
       button,.mission{transition:none!important}
     }
 
+
+    /* v1.7: in-world, cinematic tactical console / scenic dark parchment war table. */
+    :root{color-scheme:dark}
+    html,body{overflow-x:clip}
+    body{
+      --accent:#67d8ff;--accent-hover:#15526e;--rim:#315775;--paper:#0e1c2a;
+      --paper-2:#13283a;--field:#081524;--ink:#e7f4ff;--muted:#89adca;
+      --hero-font:'Trebuchet MS','Segoe UI',sans-serif;
+      --copy-font:'Segoe UI',Inter,Arial,sans-serif;
+      --world-base:#07121d;--world-ink:#e6f4ff;--world-sub:#8aacc9;--world-panel:#0e2031;
+      --world-edge:#2d5778;--world-detail:#63cfff;--world-wash:rgba(70,167,224,.08);
+      --bevel:0px;
+      color:var(--world-ink);font-family:var(--copy-font);
+      background:
+        radial-gradient(ellipse at 40% -10%,#153a56 0%,transparent 42%),
+        repeating-linear-gradient(90deg,transparent 0,transparent 79px,#1c507012 80px),
+        linear-gradient(130deg,#050c15,#0b1c2b 62%,#091522)!important;
+      background-attachment:fixed!important;
+    }
+    body[data-theme="fantasy"]{
+      --accent:#dfb46d;--accent-hover:#735230;--rim:#756044;--paper:#251d16;
+      --paper-2:#33271c;--field:#231b15;--ink:#f3e5c7;--muted:#c0a885;
+      --hero-font:Georgia,'Palatino Linotype','Book Antiqua',serif;
+      --copy-font:Georgia,'Palatino Linotype',serif;
+      --world-base:#17110e;--world-ink:#f3e6ce;--world-sub:#c3a781;--world-panel:#2a2018;
+      --world-edge:#725739;--world-detail:#d9af66;--world-wash:rgba(151,111,59,.09);
+      --bevel:8px;
+      background:
+        radial-gradient(ellipse at 18% 0%,#62452838 0%,transparent 56%),
+        radial-gradient(ellipse at 88% 85%,#7a4c2530 0%,transparent 57%),
+        repeating-linear-gradient(36deg,transparent 0,transparent 17px,#ae8d5820 18px,transparent 19px),
+        linear-gradient(135deg,#100d0b,#282017 64%,#17120e)!important;
+      background-attachment:fixed!important;
+    }
+    header{position:relative;overflow:hidden;padding:13px 22px;gap:14px;min-height:70px;
+      background:linear-gradient(180deg,#10273b 0%,#091a2b 100%)!important;
+      border-bottom:1px solid var(--world-edge);box-shadow:0 10px 24px #02070c65!important}
+    header::after{content:'';position:absolute;pointer-events:none;bottom:0;left:-32%;
+      width:30%;height:2px;opacity:.8;
+      background:linear-gradient(90deg,transparent,var(--world-detail),transparent);
+      animation:signal-sweep 13s linear infinite}
+    @keyframes signal-sweep{0%,7%{transform:translateX(0);opacity:0}
+      12%{opacity:.9}49%{transform:translateX(440%);opacity:.85}
+      54%,100%{transform:translateX(440%);opacity:0}}
+    body[data-theme="fantasy"] header{
+      background:
+        repeating-linear-gradient(90deg,transparent 0,transparent 90px,#d2ac5d0c 91px),
+        linear-gradient(180deg,#3b2b1d,#241b14)!important;
+      box-shadow:inset 0 -3px 0 #84633a68,0 8px 20px #0006!important;
+      border-bottom:1px solid #aa854e}
+    body[data-theme="fantasy"] header::after{display:none}
+    .brand-title{gap:14px;min-width:0}
+    .brand-title strong{font-family:var(--hero-font);font-weight:750;
+      font-size:17px;letter-spacing:.11em;text-shadow:0 0 16px #2c99d649}
+    body[data-theme="fantasy"] .brand-title strong{font-size:21px;
+      letter-spacing:.02em;font-weight:650;text-shadow:0 1px 1px #0009}
+    .brand-accent{color:var(--world-detail)!important;opacity:1;font-weight:600}
+    .brand-mark{display:grid;place-items:center;flex:none;width:31px;height:31px;
+      font-size:19px;color:var(--accent);border:1px solid #60c6fb61;
+      background:radial-gradient(circle,#234b65,#102a42);
+      box-shadow:0 0 14px #2a83c83e;transform:rotate(45deg)}
+    body[data-theme="fantasy"] .brand-mark{
+      border:1px solid #bc9159;color:#eed39d;background:linear-gradient(135deg,#5b4127,#2e2117);
+      box-shadow:inset 0 0 0 2px #a37c454a,0 0 0 1px #261a10;transform:none;
+      border-radius:50%;font-family:Georgia,serif}
+    .header-actions{gap:12px}
+    .header-actions .favorite-label{font-size:10px;font-weight:700;letter-spacing:.15em;
+      color:var(--world-sub)}
+    .header-actions select,.header-actions button{height:39px;border:1px solid var(--world-edge);
+      color:var(--ink);background:#102638;font-size:12px;font-weight:650;
+      letter-spacing:.02em;border-radius:4px;box-shadow:inset 0 1px 0 #ffffff0b}
+    .header-actions select{width:176px}
+    .header-actions button{padding:7px 14px}
+    body[data-theme="fantasy"] .header-actions select,
+    body[data-theme="fantasy"] .header-actions button{
+      background:linear-gradient(#413121,#302318);border:1px solid #90704a;
+      box-shadow:inset 0 0 0 1px #dfba7330;border-radius:2px}
+    button{color:var(--ink);background:var(--paper-2);border:1px solid var(--rim);border-radius:4px}
+    button:hover{border-color:var(--accent);background:var(--accent-hover)}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+      outline:2px solid var(--accent);outline-offset:2px}
+    body[data-theme="fantasy"] button{border-radius:3px}
+    body[data-theme="fantasy"] button:hover{box-shadow:inset 0 0 0 1px #e6ba6c45}
+    .layout{min-height:520px;height:calc(100dvh - 70px);
+      grid-template-columns:minmax(0,1fr) 8px minmax(278px,var(--sidebar-width,29%));
+      background:transparent!important}
+    body.sidebar-hidden .layout{grid-template-columns:minmax(0,1fr) 8px 0px}
+    .video-area{padding:13px 16px 13px!important;gap:10px!important;
+      background:transparent!important}
+    .map-headline{display:flex;align-items:center;justify-content:space-between;
+      min-height:24px;padding:0 3px;color:var(--accent);gap:10px}
+    .map-heading{display:flex;align-items:center;gap:10px;min-width:0;
+      font-family:var(--hero-font);font-size:11px;font-weight:750;letter-spacing:.17em}
+    .map-subheading{font-size:10px;letter-spacing:.12em;color:var(--world-sub);white-space:nowrap}
+    .map-signal{display:inline-block;width:7px;height:7px;border-radius:50%;
+      background:var(--world-detail);box-shadow:0 0 0 3px #1f8cc52b,0 0 11px #75d7ff70;
+      animation:signal-pulse 4.5s ease-in-out infinite}
+    @keyframes signal-pulse{0%,100%{opacity:.5;box-shadow:0 0 0 0 #45bafa20}
+      45%{opacity:1;box-shadow:0 0 0 4px #45bafa16,0 0 12px #80d7ff45}}
+    body[data-theme="fantasy"] .map-headline{color:#e5c58a}
+    body[data-theme="fantasy"] .map-heading{font-size:15px;letter-spacing:.035em;font-weight:550}
+    body[data-theme="fantasy"] .map-subheading{font-size:11px;font-style:italic;letter-spacing:.02em}
+    body[data-theme="fantasy"] .map-signal{background:#d6ae73;border-radius:0;
+      transform:rotate(45deg);width:7px;height:7px;animation:none;
+      box-shadow:0 0 0 2px #b88d5340}
+    .player{flex:1;position:relative;min-height:180px;background:#03090f;
+      border:1px solid #4680a2!important;border-radius:2px!important;
+      box-shadow:0 0 0 3px #061828,0 0 0 4px #224e6a,0 15px 28px #0008!important}
+    .player::after{content:'';position:absolute;inset:5px;pointer-events:none;
+      border:1px solid #6ccafa27;
+      background:linear-gradient(to right,#64c4f6 0 20px,transparent 20px) top left / 35px 2px no-repeat,
+        linear-gradient(to bottom,#64c4f6 0 20px,transparent 20px) top left / 2px 35px no-repeat,
+        linear-gradient(to left,#64c4f6 0 20px,transparent 20px) bottom right / 35px 2px no-repeat,
+        linear-gradient(to top,#64c4f6 0 20px,transparent 20px) bottom right / 2px 35px no-repeat;
+      z-index:3;opacity:.75}
+    body[data-theme="fantasy"] .player{
+      border:2px solid #b69156!important;
+      border-radius:4px!important;
+      box-shadow:0 0 0 4px #26180e,0 0 0 6px #86633d,
+        inset 0 0 0 2px #b99a66,0 15px 28px #0008!important}
+    body[data-theme="fantasy"] .player::after{
+      inset:6px;border:1px solid #e3c18d80;opacity:.85;
+      background:
+        radial-gradient(circle at top left,#d4ad6d 0 2px,transparent 3px),
+        radial-gradient(circle at top right,#d4ad6d 0 2px,transparent 3px),
+        radial-gradient(circle at bottom left,#d4ad6d 0 2px,transparent 3px),
+        radial-gradient(circle at bottom right,#d4ad6d 0 2px,transparent 3px)}
+    .placeholder{background:radial-gradient(ellipse at 50% 50%,#18304d,#070f1c);
+      gap:10px;pointer-events:none;text-align:center;padding:30px}
+    .placeholder::before{content:'◇';font:46px/1 var(--hero-font);color:#4b9acf;opacity:.6}
+    .placeholder strong{color:var(--world-ink);font:700 16px var(--hero-font);
+      letter-spacing:.18em}
+    .placeholder span{font-size:12px;color:var(--world-sub)}
+    body[data-theme="fantasy"] .placeholder{
+      background:radial-gradient(ellipse,#443020,#211812 75%);}
+    body[data-theme="fantasy"] .placeholder::before{
+      content:'✧';font:52px/1 Georgia,serif;color:#b9905e}
+    body[data-theme="fantasy"] .placeholder strong{font:600 24px Georgia,serif;letter-spacing:.03em}
+    body[data-theme="fantasy"] .placeholder span{font-style:italic}
+    .controls{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+      gap:0;padding:13px 15px;background:linear-gradient(145deg,#102d43,#0a1c2e)!important;
+      border:1px solid var(--world-edge)!important;border-radius:3px;
+      box-shadow:inset 0 1px 0 #4380a320!important}
+    .video-card,.video-card.load-card,.video-card.favorites-card{
+      border:0;background:transparent;box-shadow:none;border-radius:0;
+      padding:0;display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+    .video-card.load-card{margin-left:14px;padding-left:14px;
+      border-left:1px solid var(--world-edge)}
+    .card-label{text-transform:uppercase;letter-spacing:.17em;font-family:var(--hero-font);
+      font-size:10px;font-weight:700;color:var(--world-sub)}
+    .label-icon{font-size:13px;margin-right:6px;color:var(--accent)}
+    .video-inputs,.favorites-row{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;width:100%}
+    .video-inputs input,.favorites-row select{min-width:70px;flex:1;height:38px;
+      font-size:12px;padding:7px 10px;background:#081827;border:1px solid #315572;
+      border-radius:2px;color:var(--ink)}
+    .video-inputs button,.favorites-row button{height:38px;flex-shrink:0;
+      padding:7px 10px;font-size:11px;font-weight:650;background:#16364d;
+      border:1px solid #315d7e;border-radius:2px;color:var(--ink)}
+    #load{background:#14557a;border-color:#3199bd}
+    body[data-theme="fantasy"] .controls{
+      background:
+        repeating-linear-gradient(15deg,transparent 0,transparent 31px,#e6bb7020 32px,transparent 33px),
+        linear-gradient(140deg,#4b3424,#2c2018 77%)!important;
+      border:1px solid #9a794b!important;
+      border-radius:5px;box-shadow:inset 0 0 0 2px #5e432d,inset 0 0 0 3px #b58b524c!important}
+    body[data-theme="fantasy"] .video-card.load-card{border-left:1px solid #886d4b}
+    body[data-theme="fantasy"] .card-label{font:600 15px Georgia,serif;
+      letter-spacing:.03em;text-transform:none;color:#dfc49a}
+    body[data-theme="fantasy"] .video-inputs input,
+    body[data-theme="fantasy"] .favorites-row select{
+      background:#251b14;border-color:#856943;border-radius:2px;
+      color:#f2e7d0;font-family:Georgia,serif}
+    body[data-theme="fantasy"] .video-inputs button,
+    body[data-theme="fantasy"] .favorites-row button{
+      background:linear-gradient(#614831,#38281c);border-color:#9b784b;
+      border-radius:2px;font-family:Georgia,serif;font-size:12px}
+    body[data-theme="fantasy"] #load{background:linear-gradient(#896236,#60431e);
+      border-color:#d4a25a}
+    .draw-top{min-height:35px;padding:1px 3px;background:transparent;
+      display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .draw-top .tool-label{font:700 11px var(--hero-font);letter-spacing:.14em;
+      color:var(--world-sub)}
+    .tool-remark{opacity:.65;font-weight:500;letter-spacing:.06em}
+    .draw-top button{font-size:11px;letter-spacing:.02em;font-weight:650;
+      background:transparent;color:var(--accent);border:1px solid transparent;
+      min-height:34px;padding:6px 12px}
+    .draw-top button:hover{border-color:var(--world-edge);background:var(--world-panel)}
+    .drawing-tools{gap:6px;min-width:0;align-items:center;
+      padding:9px 10px;background:linear-gradient(125deg,#0d2539,#0b1d2c)!important;
+      border:1px solid var(--world-edge)!important;border-radius:3px!important;
+      box-shadow:none!important}
+    .drawing-tools button{border:1px solid #2e5674;background:#123249;
+      min-height:35px;border-radius:2px;font-size:12px}
+    .drawing-tools button:hover,.drawing-tools button[aria-pressed="true"],
+    .drawing-tools .marker-btn[aria-pressed="true"]{
+      border-color:#60ccfa;background:#1f5371;color:#eff8ff;
+      box-shadow:inset 0 0 0 1px #66d9ff55}
+    .drawing-tools .marker-btn{font-family:Arial,'Segoe UI Symbol',sans-serif;
+      font-size:19px;min-width:37px;line-height:1;padding:5px 8px}
+    .drawing-tools input[type=color]{height:35px;width:40px;padding:2px;
+      background:#102a40;border:1px solid #365c7b}
+    .drawing-tools .tool-separator{border-color:var(--world-edge)}
+    body[data-theme="fantasy"] .draw-top .tool-label{
+      font:600 17px Georgia,serif;letter-spacing:.025em;color:#d0b38b}
+    body[data-theme="fantasy"] .draw-top button{
+      color:#e4ba76;font-family:Georgia,serif;font-size:13px}
+    body[data-theme="fantasy"] .drawing-tools{
+      background:linear-gradient(140deg,#413020,#281d16)!important;
+      border-color:#92704b!important;border-radius:5px!important;
+      box-shadow:inset 0 0 0 2px #bd92562b!important}
+    body[data-theme="fantasy"] .drawing-tools button{
+      background:#493421;border:1px solid #816441;border-radius:3px;
+      font-family:Georgia,serif}
+    body[data-theme="fantasy"] .drawing-tools button:hover,
+    body[data-theme="fantasy"] .drawing-tools button[aria-pressed="true"],
+    body[data-theme="fantasy"] .drawing-tools .marker-btn[aria-pressed="true"]{
+      background:#76532d;border-color:#d7ad69;color:#fff4d7;
+      box-shadow:inset 0 0 0 1px #ecc07d55}
+    body[data-theme="fantasy"] .drawing-tools .marker-btn{
+      font-family:Arial,'Segoe UI Symbol',sans-serif}
+    body[data-theme="fantasy"] .drawing-tools input[type=color]{
+      background:#2e2118;border-color:#99744a}
+    body[data-theme="fantasy"] .tool-remark{display:none}
+    .hint{font:11px/1.35 var(--copy-font);color:var(--world-sub);margin:0 3px}
+    body[data-theme="fantasy"] .hint{font-style:italic}
+    .splitter{width:8px;background:#081522;border-left:1px solid #2c5e7b;
+      border-right:1px solid #2c5e7b;color:#77c7ed}
+    .splitter:hover,.splitter:focus-visible,.splitter.dragging{
+      background:#164563;color:#dbf7ff}
+    body[data-theme="fantasy"] .splitter{
+      background:#2c2018;border-left:1px solid #947043;border-right:1px solid #947043;
+      color:#d5b479}
+    body[data-theme="fantasy"] .splitter:hover{background:#5b4129}
+    .sidebar{gap:13px;padding:18px 15px!important;min-height:0;
+      background:
+        repeating-linear-gradient(90deg,transparent 0,transparent 54px,#5fbdff09 55px),
+        linear-gradient(160deg,#10283a,#0b1b2b)!important;
+      border:0!important;box-shadow:inset 1px 0 0 #3f77984d}
+    .sidebarhead{border-bottom:1px solid #3c6780;margin:0;padding:0 0 12px;gap:8px}
+    .sidebarhead::before{content:'▣';font-size:16px;flex:none;color:#72ceff;
+      opacity:.8;margin-right:3px}
+    .sidebar h2{flex:1;font:750 15px var(--hero-font);letter-spacing:.12em}
+    .sidebarhead #add{flex:none;padding:7px 10px;min-height:36px;font-size:11px;
+      color:#eaf7ff;border:1px solid #418eb2;background:#165071;border-radius:2px}
+    .progress{height:6px;border-radius:0;background:#163349;border:1px solid #20445b;
+      overflow:hidden}
+    .progress>div{height:100%;border-radius:0;background:
+      linear-gradient(90deg,#217aa5,#63d6ff);box-shadow:0 0 10px #52c3fc50;
+      transition:width .5s ease}
+    .stat{font-size:11px;color:#99b8cd;letter-spacing:.02em}
+    .missions{gap:10px;padding-right:3px}
+    .mission{position:relative;padding:11px 11px 11px 12px;gap:8px;
+      background:#143047!important;border:1px solid #3b647e!important;
+      border-left:3px solid #77bde8!important;
+      border-radius:2px!important;box-shadow:inset 0 1px 0 #ffffff0d!important}
+    .mission::after{content:'';position:absolute;top:11px;right:11px;
+      width:5px;height:5px;border:1px solid #95c8eb;
+      background:#4d7fa6;opacity:.8;pointer-events:none}
+    .mission[data-status="disponibile"]{background:#12304a!important;
+      border-color:#315f81!important;border-left-color:#75b5e7!important}
+    .mission[data-status="in-corso"]{background:#3b321f!important;
+      border-color:#806a33!important;border-left-color:#d3ad49!important}
+    .mission[data-status="completata"]{background:#173c30!important;
+      border-color:#3a8261!important;border-left-color:#62d5a1!important}
+    .mission[data-status="fallita"]{background:#46262d!important;
+      border-color:#a04d5d!important;border-left-color:#ea7e88!important}
+    .mission[data-status="in-corso"]::after{background:#d6b759;border-color:#f6df92}
+    .mission[data-status="completata"]::after{background:#62d5a1;border-color:#8bf9c5}
+    .mission[data-status="fallita"]::after{background:#dd687c;border-color:#ffb4ba}
+    .mission-title-row{display:flex;align-items:center;gap:6px}
+    .mission-title-row input{font-size:13px;font-weight:700;letter-spacing:.015em;
+      color:var(--ink);background:transparent!important;border:1px solid transparent;
+      padding:6px 20px 6px 3px;min-width:0}
+    .mission-title-row input:hover,.mission-title-row input:focus{
+      border-color:#ffffff30;background:#ffffff0b!important}
+    .mission textarea{font-size:12px;color:#e0eaf4;line-height:1.55;
+      background:#030b1460;border:1px solid #7396b03d;border-radius:2px;
+      min-height:63px;resize:vertical}
+    .mission select{background:#071d2c98;border:1px solid #79a2b352;
+      border-radius:2px;font-size:12px;min-width:0}
+    .missionbottom button{background:#071a274c;border:1px solid #6b95ac40;
+      color:#d9e7f1;border-radius:2px}
+    .mission-grip{flex-basis:32px;min-height:36px;border-radius:2px;
+      color:#9cc0d4;background:transparent;touch-action:none}
+    .mission-grip:hover,.mission-grip:focus-visible{
+      background:#1b506a;border-color:#67bce6;color:#e8faff}
+    .mission[data-status="completata"] input{text-decoration:none!important}
+    body[data-theme="fantasy"] .sidebar{
+      background:
+        radial-gradient(ellipse at top center,#6c4a2d37,transparent 45%),
+        repeating-linear-gradient(25deg,transparent 0,transparent 33px,#d9af6511 34px,transparent 35px),
+        linear-gradient(145deg,#382a1e,#231911 80%)!important;
+      box-shadow:inset 0 0 0 2px #573e27,inset 0 0 0 3px #9a704046,
+        inset 0 0 20px #0f09065c!important;
+      padding:19px 16px!important}
+    body[data-theme="fantasy"] .sidebarhead{border-bottom:1px solid #ad8653;
+      padding:0 0 11px;position:relative}
+    body[data-theme="fantasy"] .sidebarhead::before{
+      content:'✦';font:20px/1 Georgia,serif;color:#d9b677}
+    body[data-theme="fantasy"] .sidebar h2{
+      font:600 24px Georgia,serif;letter-spacing:.03em;color:#f5e1b5}
+    body[data-theme="fantasy"] .sidebarhead #add{
+      background:linear-gradient(#89633d,#55391f);border:1px solid #d5ab6c;
+      color:#fff0d0;font:600 13px Georgia,serif;border-radius:3px}
+    body[data-theme="fantasy"] .progress{background:#281b13;border:1px solid #725434;
+      height:8px;border-radius:4px}
+    body[data-theme="fantasy"] .progress>div{
+      background:linear-gradient(90deg,#80623f,#e0b774);
+      box-shadow:0 0 7px #d5a96c5a;border-radius:3px}
+    body[data-theme="fantasy"] .stat{font:italic 12px Georgia,serif;
+      color:#cbb38f;letter-spacing:0}
+    body[data-theme="fantasy"] .mission{
+      background:
+        repeating-linear-gradient(15deg,transparent 0,transparent 19px,#f9c97c0c 20px,transparent 21px),
+        linear-gradient(145deg,#53402d,#34261b)!important;
+      border:1px solid #92714d!important;border-left:3px solid #b99a6e!important;
+      border-radius:3px!important;padding:12px;
+      box-shadow:inset 0 0 0 1px #d1a96b35,0 2px 7px #0005!important}
+    body[data-theme="fantasy"] .mission[data-status="in-corso"]{
+      background:linear-gradient(140deg,#5a4628,#382a19)!important;
+      border-color:#ad894c!important;border-left-color:#dfae55!important}
+    body[data-theme="fantasy"] .mission[data-status="completata"]{
+      background:linear-gradient(140deg,#36513b,#233626)!important;
+      border-color:#71916d!important;border-left-color:#abd29a!important}
+    body[data-theme="fantasy"] .mission[data-status="fallita"]{
+      background:linear-gradient(140deg,#663838,#3c2422)!important;
+      border-color:#b46b6d!important;border-left-color:#e7a097!important}
+    body[data-theme="fantasy"] .mission::after{width:7px;height:7px;
+      transform:rotate(45deg);top:13px;right:14px;
+      background:#bda077;border:1px solid #dfc28b}
+    body[data-theme="fantasy"] .mission-title-row input{
+      color:#f3e2c7;font:600 16px Georgia,serif;letter-spacing:0}
+    body[data-theme="fantasy"] .mission textarea{
+      background:#180f0b5c;border:1px solid #b28b5547;border-radius:2px;
+      color:#f2e4cf;font:14px/1.45 Georgia,serif}
+    body[data-theme="fantasy"] .mission select{
+      background:#25191285;color:#f4e3c8;border:1px solid #a78354;
+      font:13px Georgia,serif}
+    body[data-theme="fantasy"] .missionbottom button{
+      border:1px solid #a07d56;background:#38271bb0;color:#e9cfab;
+      font:12px Georgia,serif}
+    body[data-theme="fantasy"] .mission-grip{color:#d7b78a}
+    body[data-theme="fantasy"] .mission-grip:hover{
+      color:#fff0d2;border-color:#d1a168;background:#775331}
+    @media(max-width:1120px) and (min-width:861px){
+      .controls{grid-template-columns:1fr;gap:12px}
+      .video-card.load-card{margin:0;padding:11px 0 0;border-left:0;
+        border-top:1px solid var(--world-edge)}
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      header{padding:10px 12px;min-height:0}
+      .brand-title{width:100%;min-height:27px}
+      .brand-title strong{font-size:13px;letter-spacing:.05em}
+      body[data-theme="fantasy"] .brand-title strong{font-size:17px}
+      .brand-mark{width:24px;height:24px;font-size:14px}
+      .header-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .header-actions .favorite-label{display:none}
+      .header-actions select,.header-actions button{height:42px;width:100%!important;
+        min-width:0;font-size:12px!important}
+      .layout,body.sidebar-hidden .layout{
+        display:flex;flex-direction:column;height:auto!important;min-height:0!important;
+        background:transparent}
+      .splitter{display:none!important}
+      .video-area{padding:9px 11px 12px!important;gap:10px!important}
+      .map-headline{min-height:23px}
+      .map-heading{font-size:9px;letter-spacing:.1em}
+      .map-subheading{font-size:9px;letter-spacing:.05em}
+      body[data-theme="fantasy"] .map-heading{font-size:13px}
+      .player{flex:none!important;align-self:stretch;width:100%;max-width:100%;
+        height:auto!important;min-height:0!important;aspect-ratio:16/9}
+      .player::after{inset:4px}
+      .controls{display:flex;flex-direction:column;gap:11px;padding:11px}
+      .load-card{order:-1}
+      .video-card.load-card{margin:0;padding:0;border-left:0}
+      .video-card.favorites-card{border-top:1px solid var(--world-edge);padding:11px 0 0}
+      .video-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .video-inputs input{grid-column:1/-1;width:100%;min-width:0;
+        height:42px;font-size:16px}
+      .video-inputs button{height:42px;min-width:0;white-space:normal;
+        padding:6px 5px;font-size:12px}
+      .favorites-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .favorites-row select{grid-column:1/-1;min-width:0;width:100%;max-width:none;
+        height:42px;font-size:16px}
+      .favorites-row button{min-width:0;height:42px;white-space:normal;font-size:12px}
+      .draw-top .tool-label{font-size:10px}
+      .draw-top .tool-remark{display:none}
+      .draw-top button{font-size:12px}
+      .drawing-tools{display:flex;flex-wrap:wrap;gap:6px;
+        max-height:none!important;overflow:visible!important}
+      .drawing-tools button{min-height:42px}
+      .drawing-tools .marker-btn{min-width:42px;min-height:42px}
+      .drawing-tools input[type=color]{height:42px;width:43px}
+      .sidebar{padding:14px 11px 25px!important;min-height:0!important;width:100%;
+        border-top:1px solid var(--world-edge)!important}
+      body[data-theme="fantasy"] .sidebar{padding:15px 12px 25px!important}
+      .missions{overflow:visible!important;max-height:none!important}
+      .sidebar h2{font-size:16px}
+      body[data-theme="fantasy"] .sidebar h2{font-size:23px}
+      .mission-title-row input,.mission textarea,.mission select{font-size:16px}
+      .mission-grip{flex-basis:44px;min-height:44px}
+      .missionbottom button,.missionbottom select{min-height:42px}
+    }
+    @media(max-width:370px){
+      .map-subheading{display:none}
+      .brand-title strong{font-size:12px}
+      body[data-theme="fantasy"] .brand-title strong{font-size:16px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      header::after,.map-signal{animation:none!important}
+      .progress>div{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ MISSION CONTROL</span></strong></div>
+    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong><span class="brand-mark" aria-hidden="true">⌁</span></div>
     <div class="header-actions">
-      <label class="favorite-label" for="theme">Stile</label>
-      <select id="theme" aria-label="Tema grafico">
-        <option value="modern">Modern / Sci-Fi</option>
+      <label class="favorite-label" for="theme">THEME</label>
+      <select id="theme" aria-label="Visual theme">
+        <option value="modern">Sci-Fi / Tactical</option>
         <option value="fantasy">Fantasy</option>
       </select>
-      <button id="sidebarToggle" title="Mostra o nascondi il registro">Nascondi missioni</button>
+      <button id="sidebarToggle" title="Toggle objectives panel" aria-expanded="true">Hide Objectives</button>
     </div>
   </header>
   <main class="layout">
     <section class="video-area">
+      <div class="map-headline"><div class="map-heading"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span></div><span class="map-subheading" id="mapSubheading">FIELD VIEW • 16:9</span></div>
       <div class="player" id="player">
         <div class="stage" id="stage">
           <div class="placeholder" id="placeholder">
-            <strong>Battlemap YouTube</strong>
-            <span>Inserisci un link per caricare il video.</span>
+            <strong id="placeholderHeading">BATTLEMAP DISPLAY</strong>
+            <span>Add a YouTube link to display your battlemap.</span>
           </div>
           <svg id="annotationLayer" class="annotation-layer" data-tool="video"
                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
-               preserveAspectRatio="xMidYMid meet" aria-label="Disegni e segnalini sulla battlemap"></svg>
-          <button type="button" class="stage-exit" id="exitFullscreen" title="Esci dalla modalità schermo intero" aria-label="Esci dallo schermo intero" hidden>✕</button>
+               preserveAspectRatio="xMidYMid meet" aria-label="Drawings and map markers"></svg>
+          <button type="button" class="stage-exit" id="exitFullscreen" title="Exit fullscreen" aria-label="Exit fullscreen" hidden>✕</button>
         </div>
       </div>
-      <div class="controls" aria-label="Controlli battlemap">
-        <section class="video-card favorites-card" aria-label="Video preferiti">
-          <div class="card-label"><span class="label-icon">◇</span> Preferiti</div>
+      <div class="controls" aria-label="Battlemap controls">
+        <section class="video-card favorites-card" aria-label="Saved battlemap videos">
+          <div class="card-label"><span class="label-icon">◇</span> SAVED MAPS</div>
           <div class="favorites-row">
-            <select id="favorites" aria-label="Seleziona un video preferito" title="Carica una battlemap salvata"><option value="">Scegli una battlemap…</option></select>
-            <button type="button" id="saveFavorite" title="Salva il video attuale nei preferiti" aria-label="Salva video nei preferiti">＋ Salva</button>
-            <button type="button" id="removeFavorite" title="Rimuovi il video selezionato dai preferiti" disabled>Rimuovi</button>
+            <select id="favorites" aria-label="Choose a saved battlemap" title="Load a saved battlemap"><option value="">Select a saved map…</option></select>
+            <button type="button" id="saveFavorite" title="Save the current battlemap" aria-label="Save battlemap">＋ Save</button>
+            <button type="button" id="removeFavorite" title="Remove the selected saved map" disabled>Remove</button>
           </div>
         </section>
-        <section class="video-card load-card" aria-label="Caricamento YouTube">
-          <div class="card-label"><span class="label-icon">▶</span> Carica video YouTube</div>
+        <section class="video-card load-card" aria-label="Load YouTube battlemap">
+          <div class="card-label"><span class="label-icon">◈</span> LOAD BATTLEMAP</div>
           <div class="video-inputs">
-            <input id="url" type="url" placeholder="Incolla il link YouTube…" aria-label="Link YouTube" autocomplete="off" spellcheck="false">
-            <button type="button" class="primary" id="load" title="Riproduci il video selezionato">Carica video</button>
-            <button type="button" id="fullscreen" title="Visualizza solo il video, come su YouTube">⛶ Schermo intero</button>
+            <input id="url" type="url" placeholder="Paste YouTube link…" aria-label="YouTube video link" autocomplete="off" spellcheck="false">
+            <button type="button" class="primary" id="load" title="Load the selected battlemap">Load Map</button>
+            <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
           </div>
         </section>
       </div>
       <div class="draw-top">
-        <span class="tool-label">Strumenti mappa — Penna, icone, gomma</span>
-        <button id="toolsToggle" type="button" aria-expanded="false" aria-controls="drawingTools">✎ Mostra strumenti</button>
+        <span class="tool-label" id="toolsHeading">TACTICAL TOOLS <span class="tool-remark">/ OVERLAY CONTROLS</span></span>
+        <button id="toolsToggle" type="button" aria-expanded="false" aria-controls="drawingTools">✎ Show Tools</button>
       </div>
-      <div class="drawing-tools" id="drawingTools" aria-label="Strumenti annotazione" hidden>
-        <button id="undo" type="button" title="Annulla l'ultima modifica alla mappa" aria-label="Annulla">↶</button>
-        <button id="redo" type="button" title="Ripeti la modifica annullata" aria-label="Ripeti">↷</button>
+      <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools" hidden>
+        <button id="undo" type="button" title="Undo last map edit" aria-label="Undo">↶</button>
+        <button id="redo" type="button" title="Redo last undone edit" aria-label="Redo">↷</button>
         <span class="tool-separator" aria-hidden="true"></span>
-        <button type="button" class="tool-btn" data-tool="video" title="Video: torna ai controlli YouTube" aria-label="Modalità video" aria-pressed="true">▶ Video</button>
-        <button type="button" class="tool-btn" data-tool="pen" title="Penna: disegna liberamente sulla battlemap" aria-label="Penna" aria-pressed="false">✎ Penna</button>
-        <input id="drawColor" type="color" value="#ffcf66" title="Colore della penna e dei segnalini" aria-label="Colore penna e segnalini">
+        <button type="button" class="tool-btn" data-tool="video" title="Video mode: use the YouTube player controls" aria-label="Video mode" aria-pressed="true">▶ Video</button>
+        <button type="button" class="tool-btn" data-tool="pen" title="Draw freehand on the battlemap" aria-label="Pen tool" aria-pressed="false">✎ Draw</button>
+        <input id="drawColor" type="color" value="#ffcf66" title="Stroke and marker color" aria-label="Drawing and marker color">
         <span class="tool-separator" aria-hidden="true"></span>
-        <button type="button" class="marker-btn" data-marker="star" title="Stella piena: clicca sulla mappa per inserirla" aria-label="Segnalino stella" aria-pressed="false">★</button>
-        <button type="button" class="marker-btn" data-marker="cross" title="X piena: clicca sulla mappa per inserirla" aria-label="Segnalino X" aria-pressed="false">✕</button>
-        <button type="button" class="marker-btn" data-marker="circle" title="Cerchio pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino cerchio" aria-pressed="false">●</button>
-        <button type="button" class="marker-btn" data-marker="square" title="Quadrato pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino quadrato" aria-pressed="false">■</button>
-        <button type="button" class="marker-btn" data-marker="triangle" title="Triangolo pieno: clicca sulla mappa per inserirlo" aria-label="Segnalino triangolo" aria-pressed="false">▲</button>
+        <button type="button" class="marker-btn" data-marker="star" title="Place a solid star marker" aria-label="Star marker" aria-pressed="false">★</button>
+        <button type="button" class="marker-btn" data-marker="cross" title="Place a solid X marker" aria-label="X marker" aria-pressed="false">✕</button>
+        <button type="button" class="marker-btn" data-marker="circle" title="Place a solid circle marker" aria-label="Circle marker" aria-pressed="false">●</button>
+        <button type="button" class="marker-btn" data-marker="square" title="Place a solid square marker" aria-label="Square marker" aria-pressed="false">■</button>
+        <button type="button" class="marker-btn" data-marker="triangle" title="Place a solid triangle marker" aria-label="Triangle marker" aria-pressed="false">▲</button>
         <span class="tool-separator" aria-hidden="true"></span>
-        <button type="button" class="tool-btn" data-tool="erase" title="Gomma: clicca su un disegno o un segnalino per eliminarlo" aria-label="Gomma" aria-pressed="false">⌫ Gomma</button>
-        <button id="clear" type="button" class="danger" title="Cancella tutti i disegni e segnalini di questo video">Pulisci mappa</button>
-        <button type="button" class="tool-btn" data-tool="move" title="Sposta: trascina un segnalino per cambiare posizione" aria-label="Sposta segnalini" aria-pressed="false">✥ Sposta</button>
+        <button type="button" class="tool-btn" data-tool="erase" title="Erase a stroke or marker from the map" aria-label="Eraser" aria-pressed="false">⌫ Erase</button>
+        <button id="clear" type="button" class="danger" title="Remove all drawings and markers from this map">Clear Map</button>
+        <button type="button" class="tool-btn" data-tool="move" title="Drag a marker to reposition it" aria-label="Move markers" aria-pressed="false">✥ Move</button>
       </div>
-      <p class="hint" id="notice">Seleziona «Video» per usare i controlli YouTube. Penna e segnalini rimangono sulla mappa anche a schermo intero.</p>
+      <p class="hint" id="notice">Choose Video to use YouTube controls. Drawings and markers stay with the map in fullscreen.</p>
     </section>
-    <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Ridimensiona la colonna missioni" aria-orientation="vertical" title="Trascina per ridimensionare; usa le frecce sulla tastiera">⋮</div>
+    <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Resize objectives panel" aria-orientation="vertical" title="Drag to resize; or use the arrow keys">⋮</div>
     <aside class="sidebar" id="sidebar">
-      <div class="sidebarhead"><h2>Registro missioni</h2><button class="primary" id="add">+ Nuova</button></div>
-      <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 di 0 missioni completate</div></div>
+      <div class="sidebarhead"><h2>OBJECTIVES</h2><button class="primary" id="add">+ New Mission</button></div>
+      <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 of 0 objectives completed</div></div>
       <div class="missions" id="missions"></div>
     </aside>
   </main>
