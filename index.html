@@ -1390,6 +1390,57 @@
       .map-group-tabs .map-tab-icon{font-size:14px}
     }
 
+
+    /* v2.2: User-approved fantasy map image. The asset is a real WebP hosted
+       in this same GitHub Pages repository, not a local-only HTML preview.
+       Override all earlier procedural atlases so only this artwork is used. */
+    body[data-theme="fantasy"]{
+      background-image:
+        linear-gradient(160deg,rgba(17,12,8,.35),rgba(13,10,8,.52)),
+        url("./assets/fantasy-background.webp")!important;
+      background-size:cover,cover!important;
+      background-position:center center,center center!important;
+      background-repeat:no-repeat,no-repeat!important;
+      background-attachment:fixed,fixed!important;
+    }
+    body[data-theme="fantasy"]::before{display:none!important}
+    body[data-theme="fantasy"] .video-area{background:transparent!important}
+    body[data-theme="fantasy"] .sidebar{
+      background-image:
+        linear-gradient(160deg,rgba(25,18,12,.64),rgba(18,13,9,.80)),
+        url("./assets/fantasy-background.webp")!important;
+      background-size:cover,cover!important;
+      background-position:center center,center center!important;
+      background-repeat:no-repeat,no-repeat!important;
+    }
+    body[data-theme="fantasy"] .controls{
+      background-image:
+        linear-gradient(145deg,rgba(30,22,16,.68),rgba(20,15,12,.79)),
+        url("./assets/fantasy-background.webp")!important;
+      background-size:cover,cover!important;
+      background-position:center center,center center!important;
+      background-repeat:no-repeat,no-repeat!important;
+    }
+    body[data-theme="fantasy"] .map-headline{
+      background-image:
+        linear-gradient(90deg,rgba(27,18,12,.70) 0%,rgba(27,18,12,.15) 70%),
+        url("./assets/fantasy-background.webp")!important;
+      background-size:cover,cover!important;
+      background-position:center center,center center!important;
+      background-repeat:no-repeat,no-repeat!important;
+    }
+    body[data-theme="fantasy"] .fantasy-atlas-art{display:none!important}
+    body[data-theme="fantasy"] .map-headline::after{display:none!important}
+    body[data-theme="fantasy"] .video-card,
+    body[data-theme="fantasy"] .drawing-tools{
+      background-color:rgba(31,23,17,.92)!important;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      /* iOS/mobile browsers may not reliably implement fixed body backgrounds.
+         The atlas remains directly visible on the sidebar, controls and banner. */
+      body[data-theme="fantasy"]{background-attachment:scroll,scroll!important}
+    }
+
   </style>
 </head>
 <body>
