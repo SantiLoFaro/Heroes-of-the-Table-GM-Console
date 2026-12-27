@@ -11,6 +11,12 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Map collections: Modern / Fantasy
+
+**Saved Maps** has two compact tabs, **Modern** and **Fantasy**. The built-in catalog contains **84 Modern maps**, including Cyberpunk, Sci-Fi, interior, exterior and scrolling battle maps, and **14 Fantasy maps**. The selection is independent of the application's visual Sci-Fi/Fantasy theme and persists locally.
+
+Map groups are stored as `group: "modern" | "fantasy"` in `maps.json`. Existing catalog favorites without this property are automatically classified by their video ID; manually saved future maps join whichever tab was active when saved. User-edited titles and removed favorites are preserved.
+
 ## Heroes of the Table channel map catalog
 
 **98 Grid battle maps** from [Heroes of the Table](https://www.youtube.com/@Heroes_of_the_Table) are listed in the public `maps.json` catalog. The catalog excludes old No Grid variants and short promotional collection videos.
