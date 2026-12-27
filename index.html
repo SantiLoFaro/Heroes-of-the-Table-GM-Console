@@ -2051,11 +2051,21 @@
         const frag=document.createDocumentFragment();
         for (const item of items) {
           if (item.type==='stroke' && Array.isArray(item.points) && item.points.length) {
-            const d=item.points.map((p,i)=>(i?'L':'M') + p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-            const path=node('path',{'data-anno-id':item.id,d,fill:'none',stroke:item.color||'#ffcf66','stroke-width':item.width||6,
-              'stroke-linecap':'round','stroke-linejoin':'round'});
-            frag.append(path);
-            frag.append(node('path',{'data-anno-id':item.id,d,fill:'none',stroke:'transparent','stroke-width':32,'stroke-linecap':'round','pointer-events':'stroke'}));
+            // A short touch is a dot, not an invisible path with only "M x y".
+            // Give it the same generous eraser hit target as a dragged stroke.
+            if (item.points.length===1) {
+              const p=item.points[0];
+              frag.append(node('circle',{'data-anno-id':item.id,cx:p[0],cy:p[1],
+                r:Math.max(3,(item.width||6)/2),fill:item.color||'#ffcf66'}));
+              frag.append(node('circle',{'data-anno-id':item.id,cx:p[0],cy:p[1],
+                r:16,fill:'transparent','pointer-events':'all'}));
+            } else {
+              const d=item.points.map((p,i)=>(i?'L':'M') + p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+              const path=node('path',{'data-anno-id':item.id,d,fill:'none',stroke:item.color||'#ffcf66','stroke-width':item.width||6,
+                'stroke-linecap':'round','stroke-linejoin':'round'});
+              frag.append(path);
+              frag.append(node('path',{'data-anno-id':item.id,d,fill:'none',stroke:'transparent','stroke-width':32,'stroke-linecap':'round','pointer-events':'stroke'}));
+            }
           } else if (item.type==='marker') {
             const style=markerStyles[item.marker]||markerStyles.point;
             const x=Number(item.x),y=Number(item.y);
