@@ -2255,7 +2255,7 @@
         const bounds=field.getBoundingClientRect();
         const offscreen=bounds.top < 24 || bounds.bottom > window.innerHeight-24;
         if (offscreen) field.scrollIntoView({
-          behavior:prefersReducedMotion?'instant':'smooth',
+          behavior:prefersReducedMotion?'auto':'smooth',
           block:'center'
         });
         // preventScroll avoids the default sudden jump that would interrupt
