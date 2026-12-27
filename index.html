@@ -1135,7 +1135,12 @@
       const MISSIONS_KEY = 'nova_frame_simple_missions_v2'; // v1.3 compatible
       const VIDEO_KEY = 'nova_frame_last_youtube_link_v1';
       const STATES = ['Disponibile', 'In corso', 'Completata', 'Fallita'];
+      // Keep original status values in localStorage for full backwards compatibility.
+      // Only their display labels are English.
       const STATUS_KEYS = {'Disponibile':'disponibile','In corso':'in-corso','Completata':'completata','Fallita':'fallita'};
+      const STATUS_LABELS = {'Disponibile':'Available','In corso':'In Progress','Completata':'Completed','Fallita':'Failed'};
+      const fantasyMode = () => document.body.dataset.theme === 'fantasy';
+      const missionName = () => fantasyMode() ? 'quest' : 'mission';
       const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
 
       let missions = [];
@@ -1151,7 +1156,7 @@
 
       const saveMissions = () => {
         try { localStorage.setItem(MISSIONS_KEY, JSON.stringify(missions)); }
-        catch (_) { el('notice').textContent = 'Memoria browser piena: non riesco a salvare le missioni.'; }
+        catch (_) { el('notice').textContent = 'Browser storage is full: objectives could not be saved.'; }
       };
 
       // Mission order is stored in the same array as their contents, so it
@@ -1248,17 +1253,17 @@
           grip.type = 'button';
           grip.className = 'mission-grip';
           grip.textContent = '⠿';
-          grip.title = 'Trascina per riordinare la missione; frecce Su e Giù per spostarla';
-          grip.setAttribute('aria-label', 'Riordina missione: ' + (m.title || 'senza titolo'));
+          grip.title = 'Drag to reorder; or press the Up and Down arrow keys';
+          grip.setAttribute('aria-label', 'Reorder ' + missionName() + ': ' + (m.title || 'untitled'));
           grip.addEventListener('pointerdown', event => beginMissionDrag(event, card, grip));
           grip.addEventListener('keydown', event => missionArrowOrder(event, card));
           const title = document.createElement('input');
-          title.placeholder = 'Titolo missione';
+          title.placeholder = fantasyMode() ? 'Quest title' : 'Mission title';
           title.value = m.title;
-          title.addEventListener('input', () => { m.title = title.value; grip.setAttribute('aria-label','Riordina missione: ' + (m.title || 'senza titolo')); saveMissions(); });
+          title.addEventListener('input', () => { m.title = title.value; grip.setAttribute('aria-label','Reorder ' + missionName() + ': ' + (m.title || 'untitled')); saveMissions(); });
           titleRow.append(grip, title);
           const desc = document.createElement('textarea');
-          desc.placeholder = 'Descrizione e obiettivi della missione…';
+          desc.placeholder = fantasyMode() ? 'Quest details and objectives…' : 'Mission details and objectives…';
           desc.value = m.description;
           desc.addEventListener('input', () => { m.description = desc.value; saveMissions(); });
           const bottom = document.createElement('div');
@@ -1266,7 +1271,7 @@
           const sel = document.createElement('select');
           for (const status of STATES) {
             const o = document.createElement('option');
-            o.textContent = status; o.value = status; sel.append(o);
+            o.textContent = STATUS_LABELS[status]; o.value = status; sel.append(o);
           }
           sel.value = m.status;
           sel.addEventListener('change', () => {
@@ -1274,9 +1279,9 @@
           });
           const del = document.createElement('button');
           del.className = 'danger';
-          del.textContent = 'Elimina';
+          del.textContent = 'Delete';
           del.addEventListener('click', () => {
-            if (confirm('Eliminare questa missione?')) {
+            if (confirm('Delete this ' + missionName() + '?')) {
               missions = missions.filter(x => x.id !== m.id);
               saveMissions(); renderMissions();
             }
@@ -1285,7 +1290,7 @@
         }
         root.scrollTop = oldScroll;
         const completed = missions.filter(x => x.status === 'Completata').length;
-        el('stat').textContent = `${completed} di ${missions.length} missioni completate`;
+        el('stat').textContent = `${completed} of ${missions.length} objectives completed`;
         el('bar').style.width = (missions.length ? 100*completed/missions.length : 0) + '%';
       }
 
@@ -1309,6 +1314,18 @@
         document.body.dataset.theme=theme;
         el('theme').value=theme;
         safeStore(THEME_KEY,theme);
+
+        // A shared control layout with thematic names, not separate apps.
+        const fantasy = theme==='fantasy';
+        el('headerMode').textContent = fantasy ? 'WAR TABLE' : 'TACTICAL CONSOLE';
+        el('mapHeading').textContent = fantasy ? 'THE CARTOGRAPHER\'S TABLE' : 'TACTICAL MAP / DISPLAY';
+        el('mapSubheading').textContent = fantasy ? 'The Atlas • 16:9' : 'FIELD VIEW • 16:9';
+        el('toolsHeading').firstChild.nodeValue = fantasy ? 'MAP TOOLS ' : 'TACTICAL TOOLS ';
+        el('add').textContent = fantasy ? '+ New Quest' : '+ New Mission';
+        const placeholderTitle = el('placeholderHeading');
+        if (placeholderTitle) placeholderTitle.textContent = fantasy ? 'THE WAR MAP' : 'BATTLEMAP DISPLAY';
+        document.title = fantasy ? 'Nova Frame | War Table' : 'Nova Frame | Tactical Console';
+        renderMissions(); // Refresh thematic placeholders without touching storage.
       };
       applyTheme(safeLoad(THEME_KEY,'modern'));
       el('theme').addEventListener('change',e=>applyTheme(e.target.value));
@@ -1316,7 +1333,7 @@
       el('toolsToggle').addEventListener('click',()=>{
         const visible=el('drawingTools').hidden;
         el('drawingTools').hidden=!visible;
-        el('toolsToggle').textContent=visible?'✎ Nascondi strumenti':'✎ Mostra strumenti';
+        el('toolsToggle').textContent=visible?'✎ Hide Tools':'✎ Show Tools';
         el('toolsToggle').setAttribute('aria-expanded',String(visible));
         if (!visible && typeof setTool==='function') setTool('video');
       });
@@ -1331,7 +1348,7 @@
         const list=el('favorites');
         list.replaceChildren();
         const placeholder=document.createElement('option');
-        placeholder.value='';placeholder.textContent=favorites.length?'Scegli una battlemap…':'Nessun preferito salvato';
+        placeholder.value='';placeholder.textContent=favorites.length?'Select a saved map…':'No saved maps yet';
         list.append(placeholder);
         for (const fav of favorites) {
           const option=document.createElement('option');
@@ -1352,9 +1369,9 @@
       });
       el('saveFavorite').addEventListener('click',()=>{
         const id=youtubeId(el('url').value);
-        if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return alert('Prima inserisci un link YouTube valido.');
+        if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return alert('Enter a valid YouTube link first.');
         const old=favorites.find(x=>x.id===id);
-        const raw=prompt('Come vuoi chiamare questa battlemap?',old?.name||'Nuova battlemap');
+        const raw=prompt('Name this battlemap:',old?.name||'New Battlemap');
         if (raw===null)return;
         const name=raw.trim().slice(0,90);
         if (!name)return;
@@ -1380,7 +1397,7 @@
       const toggleSidebar = () => {
         collapsed=!collapsed;
         document.body.classList.toggle('sidebar-hidden',collapsed);
-        el('sidebarToggle').textContent=collapsed?'Mostra missioni':'Nascondi missioni';
+        el('sidebarToggle').textContent=collapsed?'Show Objectives':'Hide Objectives';
         el('sidebarToggle').setAttribute('aria-expanded',String(!collapsed));
       };
       el('sidebarToggle').addEventListener('click',toggleSidebar);
@@ -1440,7 +1457,7 @@
       function loadVideo() {
         const id = youtubeId(el('url').value);
         if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-          alert('Inserisci un link YouTube valido.'); return;
+          alert('Enter a valid YouTube link.'); return;
         }
         try { localStorage.setItem(VIDEO_KEY, el('url').value.trim()); } catch (_) {}
         currentVideoId = id;
@@ -1452,7 +1469,7 @@
           playsinline:'1',rel:'0',fs:'0',controls:'1',origin:location.origin
         });
         f.src=`https://www.youtube.com/embed/${encodeURIComponent(id)}?${params}`;
-        f.title='Battlemap YouTube';
+        f.title='YouTube battlemap';
         f.allow='autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope';
         f.referrerPolicy='strict-origin-when-cross-origin';
         stage.insertBefore(f, overlay);
@@ -1460,14 +1477,14 @@
         setTool('video');
         renderFavorites(favorites.some(x=>x.id===id)?id:'');
         el('notice').textContent = location.protocol==='https:'
-          ? 'Video caricato. Seleziona Video per i controlli YouTube; penna e segnalini per annotare.'
-          : 'Per evitare l’errore 153 di YouTube, usa la pagina online HTTPS. Disegni e icone funzionano comunque.';
+          ? 'Battlemap loaded. Choose Video to use YouTube controls, or Draw and markers to annotate.'
+          : 'Use the HTTPS website to help avoid YouTube error 153. Map drawings and markers remain available.';
       }
       el('load').addEventListener('click', loadVideo);
       el('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
       const isFullscreen = () => document.fullscreenElement===stage || document.body.classList.contains('video-fullscreen-fallback');
       const updateFullUI = () => {
-        el('fullscreen').textContent = isFullscreen() ? 'Esci da schermo intero' : '⛶ Schermo intero';
+        el('fullscreen').textContent = isFullscreen() ? 'Exit Fullscreen' : '⛶ Fullscreen';
         el('exitFullscreen').hidden = !isFullscreen();
         resizeStage();
       };
@@ -1522,7 +1539,7 @@
       function saveAnnotations() {
         if (!currentVideoId) return;
         try { localStorage.setItem(annoKey(), JSON.stringify(items)); }
-        catch (_) { el('notice').textContent = 'Limite di memoria raggiunto: non posso salvare altre annotazioni.'; }
+        catch (_) { el('notice').textContent = 'Browser storage is full: map annotations could not be saved.'; }
       }
       function saveHistory() {
         history.push(JSON.stringify(items));
@@ -1622,7 +1639,7 @@
       });
       el('clear').addEventListener('click',()=>{
         if (!items.length) return;
-        if (!confirm('Eliminare tutti i disegni e le icone di questa battlemap?')) return;
+        if (!confirm('Clear all drawings and markers from this battlemap?')) return;
         saveHistory();items=[];draw();saveAnnotations();
       });
 
