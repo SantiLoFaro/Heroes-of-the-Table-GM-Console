@@ -43,6 +43,8 @@ Published using **GitHub Pages** from the `main` branch at the repository root.
 
 ## Project status
 
+**Version 1.9.2 — visible Fantasy atlas on mobile and desktop.** War Table now displays an illustrated dark-parchment cartographic band immediately above the battlemap, with clearly visible coastlines, mountains, and compass rose. It uses inline SVG and remains visible even when the page background is covered by the player and objective cards. Sci-Fi layout is unchanged.
+
 **Version 1.9.1 — fantasy map visibility fix.** The dark parchment and antique cartography now appear directly on the War Table's Objectives panel and map controls, instead of being hidden beneath opaque panels. Coastlines, mountain ranges and the compass rose have improved visibility on mobile and desktop.
 
 **Version 1.9 — thematic environmental backgrounds.** Sci-Fi uses a faint holographic technical blueprint, while Fantasy uses a dark parchment-style antique map with coastlines, mountains, and compass details. The maps are embedded as lightweight SVG data within CSS, with no external image dependencies. All prior v1.8 interactions remain intact.
