@@ -6,6 +6,14 @@
   "description": "Public 1-hour animated battle maps with Grid only. Titles and links from Heroes of the Table public Videos tab.",
   "maps": [
     {
+      "id": "pgBjPasTBDM",
+      "name": "Duarven Vault",
+      "category": "Fantasy",
+      "url": "https://www.youtube.com/watch?v=pgBjPasTBDM",
+      "title": "Duarven Vault",
+      "group": "fantasy"
+    },
+    {
       "id": "1bn-JifgL-Y",
       "name": "Underground Train Wreck",
       "category": "Cyberpunk",
