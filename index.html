@@ -1216,6 +1216,55 @@
         opacity:.6;background-size:min(1600px,170vw) auto,auto,100% 100%,100% 100%}
     }
 
+
+    /* v1.9.1: Move the fantasy atlas from the nearly invisible page layer
+       onto the actual parchment surfaces. Desktop and mobile both see it. */
+    body[data-theme="fantasy"] .sidebar{
+      position:relative;
+      isolation:isolate;
+      background:
+        linear-gradient(160deg,rgba(43,30,20,.36),rgba(27,18,12,.54)),
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22520%22%20height%3D%22920%22%20viewBox%3D%220%200%20520%20920%22%20fill%3D%22none%22%3E%0A%3Cg%20stroke%3D%22%23d3ac74%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.58%22%3E%0A%3Cpath%20d%3D%22M22%2086C93%2072%20135%20118%20115%20165S91%20224%20145%20256%20193%20315%20151%20361%20103%20422%20150%20468%20165%20554%20218%20603%20248%20665%20226%20714%20271%20791%20230%20845%22%2F%3E%0A%3Cpath%20d%3D%22M4%20108C68%2099%20118%20132%2094%20180S76%20234%20125%20279%20167%20313%20129%20360%2078%20429%20130%20487%20138%20580%20194%20625%20219%20662%20198%20712%20248%20791%20210%20835%22%2F%3E%0A%3Cpath%20d%3D%22M52%2059C121%2041%20166%2089%20148%20140S109%20217%20169%20239%20217%20313%20179%20369%20138%20419%20182%20452%20200%20534%20247%20573%20286%20650%20259%20701%20310%20771%20275%20859%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23deb780%22%20stroke-width%3D%221.25%22%20opacity%3D%22.46%22%3E%0A%3Cpath%20d%3D%22M33%2059C107%2042%20160%20102%20139%20163S118%20222%20173%20250%20210%20324%20172%20372%20121%20418%20168%20471%20187%20551%20240%20599%20269%20651%20248%20715%20290%20780%20253%20851%22%2F%3E%0A%3Cpath%20d%3D%22M14%20125C77%20108%20102%20158%2078%20193S73%20244%20117%20287%20144%20318%20109%20366%2068%20434%20109%20493%20114%20581%20170%20638%20196%20665%20171%20709%20226%20795%20190%20840%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23cca46a%22%20stroke-width%3D%222.3%22%20opacity%3D%22.72%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M297%20214l25-48%2024%2048m-10%207%2026-55%2027%2055m-70%209%2025-41%2022%2041%22%2F%3E%0A%3Cpath%20d%3D%22M352%20300l22-42%2023%2042m-10%207%2021-45%2026%2045m-93%209%2023-38%2021%2038%22%2F%3E%0A%3Cpath%20d%3D%22M277%20390l24-42%2023%2042m-11%209%2025-47%2025%2047m-69%207%2020-36%2023%2036%22%2F%3E%0A%3Cpath%20d%3D%22M366%20511l21-43%2026%2043m-12%208%2019-38%2021%2038m-94%208%2022-38%2022%2038%22%2F%3E%0A%3Cpath%20d%3D%22M275%20580l21-35%2022%2035m-11%208%2022-43%2023%2043%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23b48b58%22%20stroke-width%3D%221.8%22%20opacity%3D%22.46%22%3E%0A%3Cpath%20d%3D%22M112%2082c43%2019%2075%205%20103%2032%2041%2036%2029%2085%2061%20113m-91%2045c47%2011%2057%2029%2060%2077s35%2062%2054%2088%22%20stroke-dasharray%3D%225%209%22%2F%3E%0A%3Cpath%20d%3D%22M230%20700c49-46%2093-31%20114-71s59-48%2094-65%22%20stroke-dasharray%3D%226%2010%22%2F%3E%0A%3Cpath%20d%3D%22M35%20616c18-14%2040%2014%2060%200s42-13%2062%200m-124%2017c24-14%2040%2014%2064%200s44-14%2067%200%22%2F%3E%0A%3Cpath%20d%3D%22M58%20672c17-11%2039%2010%2055%200s37-10%2057%200m-114%2016c20-12%2038%2011%2059%200s38-10%2057%200%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(397%20763)%22%20stroke%3D%22%23e0b879%22%20fill%3D%22none%22%20stroke-width%3D%222.6%22%20opacity%3D%22.83%22%3E%0A%3Ccircle%20r%3D%2280%22%2F%3E%3Ccircle%20r%3D%2265%22%2F%3E%3Ccircle%20r%3D%2212%22%2F%3E%3Cpath%20d%3D%22M0%20-104V104M-104%200H104M-53-53L53%2053M53-53L-53%2053%22%20opacity%3D%22.7%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-84L13%20-12%200%200-13%20-12Z%22%20fill%3D%22%23dbb575%22%2F%3E%0A%3Cpath%20d%3D%22M84%200L12%2013%200%200%2012%20-13Z%22%2F%3E%3Cpath%20d%3D%22M0%2084L-13%2012%200%200%2013%2012Z%22%2F%3E%3Cpath%20d%3D%22M-84%200L-12%20-13%200%200%20-12%2013Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23e1bb84%22%20opacity%3D%22.53%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2218%22%20font-style%3D%22italic%22%3E%0A%3Ctext%20x%3D%22202%22%20y%3D%22115%22%3ENorthern%20Heights%3C%2Ftext%3E%3Ctext%20x%3D%2235%22%20y%3D%22570%22%3EOld%20Coast%3C%2Ftext%3E%3Ctext%20x%3D%22260%22%20y%3D%22646%22%3EAncient%20Road%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23bb905e%22%20opacity%3D%22.5%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22493%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22493%22%20r%3D%2215%22%20stroke-dasharray%3D%223%208%22%2F%3E%3Ccircle%20cx%3D%22295%22%20cy%3D%22624%22%20r%3D%225%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E"),
+        repeating-linear-gradient(26deg,#34251b 0,#34251b 18px,#39291d 19px,#35251a 21px)!important;
+      background-repeat:no-repeat,no-repeat,repeat!important;
+      background-position:center,center center,center!important;
+      background-size:cover,100% 100%,auto!important;
+      box-shadow:inset 0 0 0 2px #60432a,inset 0 0 0 3px #a579444c,inset 0 0 24px #12090679!important;
+    }
+    body[data-theme="fantasy"] .controls{
+      position:relative;
+      background:
+        linear-gradient(130deg,rgba(42,29,18,.52),rgba(28,19,13,.64)),
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221300%22%20height%3D%22240%22%20viewBox%3D%220%200%201300%20240%22%20fill%3D%22none%22%3E%0A%3Cg%20stroke%3D%22%23ddba81%22%20opacity%3D%22.46%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M0%2040C150%2025%20170%20104%20285%2069S437%2023%20548%2093%20747%2075%20886%20109%201091%2071%201300%2046%22%2F%3E%0A%3Cpath%20d%3D%22M0%2062C144%2043%20171%20127%20290%2090S428%2044%20546%20114%20743%2099%20884%20130%201088%2092%201300%2068%22%2F%3E%0A%3Cpath%20d%3D%22M0%2018C156%200%20167%2086%20274%2049S443%203%20550%2072%20751%2051%20890%2085%201092%2048%201300%2023%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23d5aa6e%22%20opacity%3D%22.43%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M174%20215l23-47%2025%2047m-13%200%2023-48%2025%2048%22%2F%3E%0A%3Cpath%20d%3D%22M690%20207l25-50%2026%2050m-13%200%2020-38%2020%2038%22%2F%3E%0A%3Cpath%20d%3D%22M870%20179l17-29%2017%2029m-8%207%2020-37%2018%2037%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20stroke%3D%22%23e3c18c%22%20opacity%3D%22.60%22%20transform%3D%22translate(1128%20139)%22%20stroke-width%3D%222%22%3E%0A%3Ccircle%20r%3D%2267%22%2F%3E%3Ccircle%20r%3D%2249%22%2F%3E%3Cpath%20d%3D%22M0-84V84M-84%200H84M-40-40L40%2040M40-40L-40%2040%22%2F%3E%0A%3Cpath%20d%3D%22M0-63L10-10%200%200-10-10Z%22%20fill%3D%22%23d0ab71%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E"),
+        linear-gradient(145deg,#473221,#2c2018)!important;
+      background-repeat:no-repeat,no-repeat,no-repeat!important;
+      background-position:center,center,center!important;
+      background-size:cover,100% 100%,cover!important;
+    }
+    body[data-theme="fantasy"] .mission{
+      /* A faint parchment fibre texture, separate from the atlas illustration. */
+      background:
+        repeating-linear-gradient(19deg,transparent 0,transparent 23px,#e6bd7311 24px,transparent 25px),
+        linear-gradient(140deg,#54412e,#35271b)!important;
+    }
+    body[data-theme="fantasy"] .mission[data-status="in-corso"]{
+      background:linear-gradient(140deg,#5a4628,#382a19)!important;
+    }
+    body[data-theme="fantasy"] .mission[data-status="completata"]{
+      background:linear-gradient(140deg,#36513b,#233626)!important;
+    }
+    body[data-theme="fantasy"] .mission[data-status="fallita"]{
+      background:linear-gradient(140deg,#663838,#3c2422)!important;
+    }
+    /* Show the cartographic lines on the page itself, too. */
+    body[data-theme="fantasy"]::before{opacity:1!important}
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      body[data-theme="fantasy"] .sidebar{
+        background-position:center,center top,center!important;
+        background-size:cover,100% max(600px,100%),auto!important;
+      }
+    }
+
   </style>
 </head>
 <body>
