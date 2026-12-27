@@ -11,6 +11,10 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.2: illustrated Fantasy background
+
+The **Fantasy** theme now uses the user-approved antique world map artwork from `assets/fantasy-background.webp` (optimized for lightweight loading). The map is shown on the page, Objectives panel, control panel and map header, replacing the older procedural illustrated background. Contrast overlays preserve readability. The **Modern** theme is unchanged.
+
 ## Version 2.1: simplified themes and clearer controls
 
 - The theme selector uses only **Modern** and **Fantasy** (the tactical console and war-table visuals remain).
