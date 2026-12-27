@@ -11,6 +11,13 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.1: simplified themes and clearer controls
+
+- The theme selector uses only **Modern** and **Fantasy** (the tactical console and war-table visuals remain).
+- The map annotation tools are **expanded by default** on each page load and can be collapsed using **Hide Tools**.
+- The **Saved Maps** panel features visually prominent, distinct **MODERN** and **FANTASY** category buttons with per-category counts, plus the active category beside the panel heading. The library tabs are independent of the selected visual theme.
+- Existing saved video links, renamed entries and annotations continue to use their original browser storage keys.
+
 ## Map collections: Modern / Fantasy
 
 **Saved Maps** has two compact tabs, **Modern** and **Fantasy**. The built-in catalog contains **84 Modern maps**, including Cyberpunk, Sci-Fi, interior, exterior and scrolling battle maps, and **14 Fantasy maps**. The selection is independent of the application's visual Sci-Fi/Fantasy theme and persists locally.
