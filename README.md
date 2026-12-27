@@ -11,6 +11,14 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.5: map tools inside fullscreen
+
+Native fullscreen and iOS/Safari fallback fullscreen now include the **same shared map annotation toolbar**, initially expanded as a compact translucent bottom dock. All tool choices, marker colors and Undo/Redo history are identical in windowed/fullscreen modes because the original toolbar DOM is moved into the fullscreen stage and back on exit.
+
+The top-right **Hide Tools / Show Tools** toggle sits beside the fullscreen exit button. After about 3 seconds of mouse inactivity, only the toggle softly disappears; the drawing toolbar remains open until the user deliberately hides it. Moving a pointer over the stage or the thin top-edge reveal zone makes the toggle appear again. Touching the stage/edge also reveals the toggle. Because YouTube's cross-origin iframe does not forward mouse movement events, the narrow top-edge zone provides a reliable fallback without blocking playback.
+
+When hiding the toolbar, the active tool returns to Video mode so invisible drawing controls never block the embedded player. The dock supports horizontal scrolling on small screens; blue/cyan styling in Modern and gold/brown in Fantasy. Reduced-motion preferences are respected. Favorites, objectives, per-video annotations and storage formats are unchanged.
+
 ## Version 2.4: click the empty map to enter a YouTube link
 
 Before any video has been loaded, the empty battlemap area is a pointer- and keyboard-accessible shortcut to the **Load Battlemap** URL field. Clicking or pressing Enter/Space focuses the field and selects its contents, smoothly scrolling it into view when off-screen. A brief blue (Modern) or gold (Fantasy) outline draws attention to the field. The shortcut disappears as soon as the video is loaded, without interfering with YouTube playback or annotations.
