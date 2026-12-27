@@ -1,8 +1,15 @@
-# Nova Frame — Tactical Console / War Table
+# Heroes of the Table — Tactical Console / War Table
 
 **A browser-based control interface for tabletop role-playing sessions.**
 
-Nova Frame brings animated battle maps, session objectives, tactical annotations, and map bookmarks into a single GM-focused workspace. It is designed to support sessions around a physical gaming table or on a shared screen, without requiring players to install an application.
+Heroes of the Table brings animated battle maps, session objectives, tactical annotations, and map bookmarks into a single GM-focused workspace. It is designed to support sessions around a physical gaming table or on a shared screen, without requiring players to install an application.
+
+## Project identity
+
+The app, browser tab, and both in-game themes use the **Heroes of the Table** name.
+Modern remains **Tactical Console**; Fantasy remains **War Table**. The video channel and this map-management console now share one brand.
+
+> **GitHub repository rename pending:** the repository is still hosted under its previous slug, which must be renamed through GitHub **Settings → General → Repository name**. GitHub Pages project-site URLs are not automatically redirected when the repository is renamed. Once the slug is changed to `Heroes-of-the-Table` and Pages is republished, update the website link below to `https://santilofaro.github.io/Heroes-of-the-Table/`. Browser storage key names from earlier versions are intentionally kept for backwards compatibility.
 
 ## Two immersive interfaces
 
@@ -11,9 +18,15 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Current branding: Heroes of the Table
+
+- Page title, browser tab, social metadata and header wordmark now read **Heroes of the Table** in both themes.
+- **Load File** replaces the old label for opening a local image or video, without changing file loading.
+- Existing map bookmarks, session objectives, annotations, and preferences retain their original browser storage identifiers, so nothing needs to be migrated.
+
 ## Version 2.6: load local videos and images
 
-The **Load Battlemap** panel now offers both a YouTube URL and a **From Computer** file picker. Locally selected **video** files (MP4/WebM are the recommended formats; MOV/OGG/M4V may work where browser codecs allow) load directly in the stage with native playback controls, muted autoplay, and seamless looping. Local **images** (PNG, JPG, WebP, GIF, AVIF or BMP where supported) fill the stage without cropping (`object-fit: contain`).
+The **Load Battlemap** panel now offers both a YouTube URL and a **Load File** file picker. Locally selected **video** files (MP4/WebM are the recommended formats; MOV/OGG/M4V may work where browser codecs allow) load directly in the stage with native playback controls, muted autoplay, and seamless looping. Local **images** (PNG, JPG, WebP, GIF, AVIF or BMP where supported) fill the stage without cropping (`object-fit: contain`).
 
 Files are opened using browser object URLs and remain **on the user's device**, never uploaded. The original annotation tools, fullscreen dock and both visual themes work with either source. Annotations are keyed separately for each local file using filename, size and modification date, so reopening the same file restores its browser-local annotations. The files themselves cannot be automatically restored after a page refresh: choose the file again to resume. The browser's existing YouTube saved-map catalog cannot bookmark local files (its Save button is disabled for local media), and existing saved YouTube maps and localStorage keys remain intact.
 
@@ -34,7 +47,7 @@ Before any video has been loaded, the empty battlemap area is a pointer- and key
 - **Objectives** opens/closes with a smooth desktop width transition or mobile vertical slide instead of disappearing abruptly.
 - **Tools** starts expanded and now opens/closes in an animated drawer. The hidden controls cannot receive keyboard focus.
 - The **Saved Maps / Load Battlemap** outer panel now has a subtle line traveling continuously around all four sides (top → right → bottom → left) rather than the old top-only scan. Cyan in Modern, warm gold in Fantasy.
-- Decorative symbols beside the Nova Frame wordmark and in the Saved Maps, Modern, Fantasy and Load Battlemap labels have been removed. Category names and counts remain.
+- Decorative symbols beside the Heroes of the Table wordmark and in the Saved Maps, Modern, Fantasy and Load Battlemap labels have been removed. Category names and counts remain.
 - Reduced-motion preference disables continuous border animation and drawer transitions, for accessibility. No stored missions, saved maps, drawing data or video settings were changed.
 
 ## Version 2.2.1: drawing touch-up after QA
@@ -94,7 +107,7 @@ Data is stored in browser `localStorage`, **not on GitHub**. It is tied to each 
 
 Published using **GitHub Pages** from the `main` branch at the repository root.
 
-[Open Nova Frame Mission Control](https://santilofaro.github.io/i-NovaFrame-Mission-Control/)
+[Open Heroes of the Table (current GitHub Pages URL)](https://santilofaro.github.io/i-NovaFrame-Mission-Control/)
 
 ## Project status
 
