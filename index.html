@@ -1722,6 +1722,124 @@
       body[data-theme="fantasy"] .load-card.is-prompted #url{outline-color:#ecc284}
     }
 
+
+    /* v2.5: Same map tools inside the actual fullscreen stage.
+       The floating control is independent from the bottom toolbar: only the
+       button auto-hides after 3s; selected tool controls stay visible. */
+    .fullscreen-map-ui{display:none;position:absolute;inset:0;pointer-events:none;z-index:11}
+    .fullscreen-map-ui[hidden]{display:none!important}
+    .stage:fullscreen .fullscreen-map-ui,
+    .video-fullscreen-fallback .stage .fullscreen-map-ui{display:block}
+    .fullscreen-wake-zone{
+      position:absolute;top:0;left:0;right:0;height:14px;
+      pointer-events:auto;touch-action:manipulation;
+    }
+    .fullscreen-tools-toggle{
+      position:absolute;top:calc(10px + env(safe-area-inset-top));
+      right:calc(60px + env(safe-area-inset-right));
+      z-index:15;min-height:40px;padding:8px 13px;
+      pointer-events:auto;white-space:nowrap;
+      border:1px solid #6ab9e1;background:rgba(8,28,44,.91);
+      color:#e7f6ff;font:650 12px/1.2 'Segoe UI',Arial,sans-serif;
+      border-radius:4px;backdrop-filter:blur(12px);
+      box-shadow:0 3px 14px #0008;
+      opacity:1;visibility:visible;transform:translateY(0);
+      transition:opacity .28s ease,transform .28s ease,
+        visibility 0s linear 0s,border-color .2s ease;
+    }
+    .fullscreen-map-ui.is-idle .fullscreen-tools-toggle{
+      opacity:0;visibility:hidden;transform:translateY(-7px);
+      pointer-events:none;transition:opacity .32s ease,transform .32s ease,
+        visibility 0s linear .32s;
+    }
+    .fullscreen-tools-toggle:hover,.fullscreen-tools-toggle:focus-visible{
+      border-color:#a9e3ff;outline-offset:3px;
+      background:rgba(17,55,78,.97);
+    }
+    .fullscreen-tools-panel{
+      position:absolute;
+      bottom:calc(12px + env(safe-area-inset-bottom));
+      left:50%;transform:translate(-50%,0);
+      max-width:calc(100vw - 24px);
+      pointer-events:auto;
+      opacity:1;visibility:visible;
+      transition:opacity .32s ease,transform .36s cubic-bezier(.22,1,.36,1),
+        visibility 0s linear 0s;
+    }
+    .fullscreen-tools-panel.is-collapsed{
+      opacity:0;visibility:hidden;transform:translate(-50%,14px);
+      pointer-events:none;
+      transition:opacity .26s ease,transform .32s ease,
+        visibility 0s linear .32s;
+    }
+    .fullscreen-tools-dock{
+      max-width:calc(100vw - 24px);
+      overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;
+      pointer-events:auto;overscroll-behavior-x:contain;
+      border-radius:5px;
+      box-shadow:0 9px 28px rgba(0,0,0,.62);
+    }
+    #fullscreenToolsDock .drawing-tools{
+      display:flex!important;flex-wrap:nowrap!important;
+      width:max-content!important;max-width:none!important;
+      min-height:46px;max-height:none!important;
+      margin:0;padding:7px 10px;
+      gap:6px;overflow:visible!important;
+      background:rgba(10,32,49,.92)!important;
+      border:1px solid #3c728f!important;border-radius:4px!important;
+      box-shadow:inset 0 1px 0 #9cdeff28!important;
+      backdrop-filter:blur(14px);
+    }
+    #fullscreenToolsDock .drawing-tools>button{
+      flex:none!important;min-height:37px;white-space:nowrap;
+    }
+    #fullscreenToolsDock .drawing-tools .tool-separator{flex:none}
+    #fullscreenToolsDock .drawing-tools input[type="color"]{flex:none}
+    .fullscreen-tools-feedback{
+      position:absolute;bottom:calc(100% + 6px);left:50%;
+      transform:translateX(-50%);white-space:nowrap;
+      max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
+      background:rgba(10,32,49,.87);border:1px solid #3c728f;
+      padding:5px 10px;border-radius:3px;
+      font-size:11px;color:#d4e9f4;text-align:center;pointer-events:none;
+    }
+    .fullscreen-tools-feedback[hidden]{display:none!important}
+    body[data-theme="fantasy"] .fullscreen-tools-toggle{
+      background:rgba(51,35,22,.94);border-color:#ad8550;
+      color:#f5ddb1;font:600 14px/1.1 Georgia,serif;
+      box-shadow:0 3px 14px #0008,inset 0 0 0 1px #e1b97922;
+    }
+    body[data-theme="fantasy"] .fullscreen-tools-toggle:hover,
+    body[data-theme="fantasy"] .fullscreen-tools-toggle:focus-visible{
+      background:rgba(85,59,34,.97);border-color:#e8c182;
+    }
+    body[data-theme="fantasy"] #fullscreenToolsDock .drawing-tools{
+      background:rgba(49,33,22,.94)!important;
+      border-color:#a27c49!important;border-radius:5px!important;
+      box-shadow:inset 0 0 0 1px #e8bc7830!important;
+    }
+    body[data-theme="fantasy"] .fullscreen-tools-feedback{
+      background:rgba(49,33,22,.92);border-color:#a27c49;
+      color:#f1d9ac;font-family:Georgia,serif;
+    }
+    @media(max-width:620px),(max-height:480px) and (pointer:coarse){
+      .fullscreen-tools-toggle{
+        min-height:42px;padding:9px 11px;
+      }
+      .fullscreen-wake-zone{height:20px}
+      .fullscreen-tools-panel{
+        bottom:calc(7px + env(safe-area-inset-bottom));
+        max-width:calc(100vw - 14px);
+      }
+      .fullscreen-tools-dock{max-width:calc(100vw - 14px)}
+      #fullscreenToolsDock .drawing-tools{padding:5px 6px;gap:4px}
+      #fullscreenToolsDock .drawing-tools>button{min-height:42px}
+      #fullscreenToolsDock .drawing-tools .marker-btn{min-width:42px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .fullscreen-tools-toggle,.fullscreen-tools-panel{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
@@ -1756,6 +1874,17 @@
           <svg id="annotationLayer" class="annotation-layer" data-tool="video"
                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
                preserveAspectRatio="xMidYMid meet" aria-label="Drawings and map markers"></svg>
+          <div class="fullscreen-map-ui" id="fullscreenMapUi" hidden aria-label="Fullscreen map tools">
+            <div class="fullscreen-wake-zone" id="fullscreenWakeZone" aria-hidden="true"></div>
+            <button type="button" class="fullscreen-tools-toggle" id="fullscreenToolsToggle"
+                    aria-controls="fullscreenToolsPanel" aria-expanded="true"
+                    title="Show or hide fullscreen map tools">✎ Hide Tools</button>
+            <div class="fullscreen-tools-panel" id="fullscreenToolsPanel">
+              <div class="fullscreen-tools-dock" id="fullscreenToolsDock"></div>
+              <div class="fullscreen-tools-feedback" id="fullscreenToolsFeedback"
+                   role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
           <button type="button" class="stage-exit" id="exitFullscreen" title="Exit fullscreen" aria-label="Exit fullscreen" hidden>✕</button>
         </div>
       </div>
@@ -2305,10 +2434,87 @@
       }
       el('load').addEventListener('click', loadVideo);
       el('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
+      // Fullscreen uses the SAME toolbar elements as the normal page: no
+      // duplicated IDs, tool state, Undo history or marker data to synchronize.
+      // Moving it back on exit preserves the original collapsed/expanded state.
       const isFullscreen = () => document.fullscreenElement===stage || document.body.classList.contains('video-fullscreen-fallback');
+      const fullscreenMapUi=el('fullscreenMapUi');
+      const fullscreenToolsToggle=el('fullscreenToolsToggle');
+      const fullscreenToolsPanel=el('fullscreenToolsPanel');
+      const fullscreenToolsDock=el('fullscreenToolsDock');
+      const normalToolsHome=el('drawingTools').parentElement;
+      const FULLSCREEN_IDLE_MS=3000;
+      let fullscreenToolsMounted=false;
+      let fullscreenToolsOpen=true;
+      let fullscreenIdleTimer=null;
+      function wakeFullscreenToolsToggle() {
+        if (!isFullscreen()) return;
+        fullscreenMapUi.classList.remove('is-idle');
+        clearTimeout(fullscreenIdleTimer);
+        fullscreenIdleTimer=setTimeout(()=>{
+          if (!isFullscreen()) return;
+          // Never hide the toggle while it is being used.
+          if (fullscreenToolsToggle.matches(':hover') ||
+              fullscreenToolsToggle===document.activeElement) return;
+          fullscreenMapUi.classList.add('is-idle');
+        },FULLSCREEN_IDLE_MS);
+      }
+      function setFullscreenToolsOpen(open) {
+        fullscreenToolsOpen=!!open;
+        fullscreenToolsPanel.classList.toggle('is-collapsed',!fullscreenToolsOpen);
+        fullscreenToolsPanel.inert=!fullscreenToolsOpen;
+        fullscreenToolsPanel.setAttribute('aria-hidden',String(!fullscreenToolsOpen));
+        fullscreenToolsToggle.setAttribute('aria-expanded',String(fullscreenToolsOpen));
+        fullscreenToolsToggle.textContent=fullscreenToolsOpen?'✎ Hide Tools':'✎ Show Tools';
+        if (!fullscreenToolsOpen) {
+          el('fullscreenToolsFeedback').hidden=true;
+          // An invisible drawing layer must never block YouTube video controls.
+          setTool('video');
+        }
+        wakeFullscreenToolsToggle();
+      }
+      function syncFullscreenMapTools() {
+        if (isFullscreen()) {
+          if (!fullscreenToolsMounted) {
+            fullscreenToolsDock.append(el('drawingTools'));
+            fullscreenToolsMounted=true;
+            fullscreenMapUi.hidden=false;
+            setFullscreenToolsOpen(true); // Open on every fullscreen entry.
+          }
+          wakeFullscreenToolsToggle();
+        } else {
+          clearTimeout(fullscreenIdleTimer);
+          fullscreenMapUi.hidden=true;
+          fullscreenMapUi.classList.remove('is-idle');
+          if (fullscreenToolsMounted) {
+            normalToolsHome.append(el('drawingTools'));
+            fullscreenToolsMounted=false;
+          }
+        }
+      }
+      fullscreenToolsToggle.addEventListener('click',()=>{
+        setFullscreenToolsOpen(!fullscreenToolsOpen);
+      });
+      // Pointer events over the overlay/map are observable, but a cross-origin
+      // YouTube iframe does not forward mousemove to its parent page. A narrow
+      // screen-edge wake zone provides an extra reliable mouse/touch target
+      // without obstructing the embedded player's controls.
+      stage.addEventListener('pointermove',e=>{
+        if(e.pointerType==='mouse'||e.pointerType==='pen')wakeFullscreenToolsToggle();
+      },{passive:true});
+      stage.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='touch')wakeFullscreenToolsToggle();
+      },{passive:true});
+      el('fullscreenWakeZone').addEventListener('pointerenter',wakeFullscreenToolsToggle);
+      fullscreenToolsToggle.addEventListener('pointerenter',wakeFullscreenToolsToggle);
+      fullscreenToolsToggle.addEventListener('pointerleave',wakeFullscreenToolsToggle);
+      fullscreenToolsToggle.addEventListener('focus',wakeFullscreenToolsToggle);
+      fullscreenToolsToggle.addEventListener('blur',wakeFullscreenToolsToggle);
       const updateFullUI = () => {
-        el('fullscreen').textContent = isFullscreen() ? 'Exit Fullscreen' : '⛶ Fullscreen';
-        el('exitFullscreen').hidden = !isFullscreen();
+        const fullscreen=isFullscreen();
+        el('fullscreen').textContent = fullscreen ? 'Exit Fullscreen' : '⛶ Fullscreen';
+        el('exitFullscreen').hidden = !fullscreen;
+        syncFullscreenMapTools();
         resizeStage();
       };
       const closeFullscreen = async () => {
@@ -2455,6 +2661,9 @@
         const feedback=el('toolFeedback');
         feedback.textContent=message;
         feedback.hidden=el('toolsReveal').classList.contains('is-closed');
+        const fullscreenFeedback=el('fullscreenToolsFeedback');
+        fullscreenFeedback.textContent=message;
+        fullscreenFeedback.hidden=!(isFullscreen() && fullscreenToolsOpen);
       }
       function setTool(t,marker) {
         tool=t;
