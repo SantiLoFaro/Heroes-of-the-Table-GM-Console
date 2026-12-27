@@ -11,6 +11,12 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.6: load local videos and images
+
+The **Load Battlemap** panel now offers both a YouTube URL and a **From Computer** file picker. Locally selected **video** files (MP4/WebM are the recommended formats; MOV/OGG/M4V may work where browser codecs allow) load directly in the stage with native playback controls, muted autoplay, and seamless looping. Local **images** (PNG, JPG, WebP, GIF, AVIF or BMP where supported) fill the stage without cropping (`object-fit: contain`).
+
+Files are opened using browser object URLs and remain **on the user's device**, never uploaded. The original annotation tools, fullscreen dock and both visual themes work with either source. Annotations are keyed separately for each local file using filename, size and modification date, so reopening the same file restores its browser-local annotations. The files themselves cannot be automatically restored after a page refresh: choose the file again to resume. The browser's existing YouTube saved-map catalog cannot bookmark local files (its Save button is disabled for local media), and existing saved YouTube maps and localStorage keys remain intact.
+
 ## Version 2.5: map tools inside fullscreen
 
 Native fullscreen and iOS/Safari fallback fullscreen now include the **same shared map annotation toolbar**, initially expanded as a compact translucent bottom dock. All tool choices, marker colors and Undo/Redo history are identical in windowed/fullscreen modes because the original toolbar DOM is moved into the fullscreen stage and back on exit.
