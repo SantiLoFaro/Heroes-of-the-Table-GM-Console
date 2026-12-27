@@ -11,6 +11,14 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Heroes of the Table channel map catalog
+
+**98 Grid battle maps** from [Heroes of the Table](https://www.youtube.com/@Heroes_of_the_Table) are listed in the public `maps.json` catalog. The catalog excludes old No Grid variants and short promotional collection videos.
+
+The web app fetches this file on page load and offers newly cataloged maps inside **Saved Maps**. This only appends IDs never previously offered to that browser. Existing local favorites and user-edited names are retained; removing a catalog map locally stays removed.
+
+**Future updates:** Add a verified public YouTube video ID, readable title, and URL to `maps.json` in the repository. On the next page load after GitHub Pages publishes the update, that map appears in Saved Maps without re-seeding older entries. An alternative for a one-off map is to paste its YouTube URL into the app and click **Save**, which saves it for that browser only.
+
 ## Features
 
 - **Animated battle maps:** YouTube links, standard player controls, looping, and a fullscreen map view.
