@@ -11,6 +11,10 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.4: click the empty map to enter a YouTube link
+
+Before any video has been loaded, the empty battlemap area is a pointer- and keyboard-accessible shortcut to the **Load Battlemap** URL field. Clicking or pressing Enter/Space focuses the field and selects its contents, smoothly scrolling it into view when off-screen. A brief blue (Modern) or gold (Fantasy) outline draws attention to the field. The shortcut disappears as soon as the video is loaded, without interfering with YouTube playback or annotations.
+
 ## Version 2.3: subtle motion and a cleaner interface
 
 - **Objectives** opens/closes with a smooth desktop width transition or mobile vertical slide instead of disappearing abruptly.
