@@ -11,6 +11,14 @@ Nova Frame brings animated battle maps, session objectives, tactical annotations
 
 Both themes share the same controls and saved session data, while some interface labels adapt to their setting.
 
+## Version 2.3: subtle motion and a cleaner interface
+
+- **Objectives** opens/closes with a smooth desktop width transition or mobile vertical slide instead of disappearing abruptly.
+- **Tools** starts expanded and now opens/closes in an animated drawer. The hidden controls cannot receive keyboard focus.
+- The **Saved Maps / Load Battlemap** outer panel now has a subtle line traveling continuously around all four sides (top → right → bottom → left) rather than the old top-only scan. Cyan in Modern, warm gold in Fantasy.
+- Decorative symbols beside the Nova Frame wordmark and in the Saved Maps, Modern, Fantasy and Load Battlemap labels have been removed. Category names and counts remain.
+- Reduced-motion preference disables continuous border animation and drawer transitions, for accessibility. No stored missions, saved maps, drawing data or video settings were changed.
+
 ## Version 2.2.1: drawing touch-up after QA
 
 An audit of the published app confirmed the two themes, 84/14 catalog grouping, map selection, objective editing, tool visibility, annotations, undo/redo and fullscreen. The Draw tool now renders a visible, erasable dot for a single tap instead of retaining an invisible zero-length stroke. The visual design and existing localStorage keys remain unchanged.
