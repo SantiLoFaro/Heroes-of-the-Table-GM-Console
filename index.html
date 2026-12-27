@@ -1441,11 +1441,102 @@
       body[data-theme="fantasy"]{background-attachment:scroll,scroll!important}
     }
 
+
+    /* v2.3: restrained microinteractions; purely visual, data model unchanged. */
+    /* Remove brand ornament. The logotype is the only decoration in the header. */
+    .brand-title{gap:0}
+    .brand-mark{display:none!important}
+
+    /* The luminous segment follows all four sides: top -> right -> bottom -> left.
+       Unlike the former horizontal scan, this path is independent of panel size. */
+    .controls{position:relative;isolation:isolate;overflow:hidden}
+    body[data-theme="modern"] .controls::after{display:none!important;content:none!important}
+    .perimeter-track{
+      position:absolute;inset:0;width:100%;height:100%;
+      display:block;overflow:visible;pointer-events:none;z-index:4;
+      color:#80d5f7;
+    }
+    .perimeter-beam{
+      fill:none;stroke:currentColor;stroke-width:2.2px;
+      stroke-dasharray:8 92;stroke-dashoffset:0;
+      stroke-linecap:round;
+      filter:drop-shadow(0 0 2px currentColor);
+      animation:nf-border-travel 10s linear infinite;
+    }
+    body[data-theme="fantasy"] .perimeter-track{color:#d8aa6a}
+    body[data-theme="fantasy"] .perimeter-beam{stroke-width:1.9px;opacity:.82}
+    @keyframes nf-border-travel{
+      to{stroke-dashoffset:-100}
+    }
+
+    /* Default-open tool drawer, with a real height transition and no inert
+       buttons available to tab into while closed. */
+    .tools-reveal{
+      display:grid;grid-template-rows:minmax(0,1fr);
+      min-width:0;opacity:1;transform:translateY(0);
+      transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1),
+        opacity .24s ease, transform .34s cubic-bezier(.22,1,.36,1);
+    }
+    .tools-reveal-inner{min-height:0;min-width:0;overflow:hidden}
+    .tools-reveal.is-closed{
+      grid-template-rows:minmax(0,0fr);
+      opacity:0;transform:translateY(-7px);
+      pointer-events:none;
+    }
+
+    /* The 8px splitter stays in place. Animate the grid track instead of
+       using display:none, which produced a hard cut. */
+    .layout{
+      grid-template-columns:minmax(0,1fr) 8px max(278px,var(--sidebar-width,29%))!important;
+      transition:grid-template-columns .38s cubic-bezier(.22,1,.36,1);
+    }
+    body.sidebar-hidden .layout{
+      grid-template-columns:minmax(0,1fr) 8px 0px!important;
+    }
+    .sidebar{
+      min-width:0;overflow:hidden;
+      opacity:1;visibility:visible;transform:translateX(0);
+      transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1),
+        visibility 0s linear 0s,padding .38s ease;
+    }
+    body.sidebar-hidden .sidebar{
+      display:flex!important;
+      opacity:0;visibility:hidden;transform:translateX(14px);
+      pointer-events:none;
+      padding-left:0!important;padding-right:0!important;
+      border-left:0!important;
+      transition:opacity .26s ease,transform .38s ease,
+        visibility 0s linear .38s,padding .38s ease;
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      /* Mobile objectives are stacked below the map, so collapse vertically. */
+      .sidebar{
+        max-height:var(--objectives-open-height,2400px);
+        overflow:hidden!important;
+        transition:max-height .38s cubic-bezier(.22,1,.36,1),
+          opacity .27s ease,transform .38s ease, padding .38s ease,
+          visibility 0s linear 0s;
+      }
+      body.sidebar-hidden .sidebar{
+        max-height:0!important;
+        padding-top:0!important;padding-bottom:0!important;
+        border-top:0!important;
+        transform:translateY(-8px);
+        transition:max-height .38s cubic-bezier(.22,1,.36,1),
+          opacity .27s ease,transform .38s ease,padding .38s ease,
+          visibility 0s linear .38s;
+      }
+    }
+    @media(prefers-reduced-motion:reduce){
+      .perimeter-beam{animation:none!important;stroke-dasharray:0 100}
+      .layout,.sidebar,.tools-reveal{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong><span class="brand-mark" aria-hidden="true">⌁</span></div>
+    <div class="brand-title"><strong>NOVA FRAME <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong></div>
     <div class="header-actions">
       <label class="favorite-label" for="theme">THEME</label>
       <select id="theme" aria-label="Visual theme">
@@ -1479,10 +1570,10 @@
       </div>
       <div class="controls" aria-label="Battlemap controls">
         <section class="video-card favorites-card" aria-label="Saved battlemap videos">
-          <div class="card-label"><span class="label-icon">◇</span> SAVED MAPS <span class="saved-map-category" id="savedMapCategory">/ MODERN</span></div>
+          <div class="card-label">SAVED MAPS <span class="saved-map-category" id="savedMapCategory">/ MODERN</span></div>
           <div class="map-group-tabs" role="group" aria-label="Choose Modern or Fantasy maps">
-            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true" title="Modern, Cyberpunk, Sci-Fi, Interior, Exterior and Scrolling maps"><span class="map-tab-icon" aria-hidden="true">◇</span><span class="map-tab-name">MODERN</span><span id="modernMapCount" class="map-group-count">0</span></button>
-            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false" title="Fantasy battle maps"><span class="map-tab-icon" aria-hidden="true">✦</span><span class="map-tab-name">FANTASY</span><span id="fantasyMapCount" class="map-group-count">0</span></button>
+            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true" title="Modern, Cyberpunk, Sci-Fi, Interior, Exterior and Scrolling maps"><span class="map-tab-name">MODERN</span><span id="modernMapCount" class="map-group-count">0</span></button>
+            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false" title="Fantasy battle maps"><span class="map-tab-name">FANTASY</span><span id="fantasyMapCount" class="map-group-count">0</span></button>
           </div>
           <div class="favorites-row">
             <select id="favorites" aria-label="Choose a saved battlemap" title="Load a saved battlemap"><option value="">Select a saved map…</option></select>
@@ -1491,19 +1582,24 @@
           </div>
         </section>
         <section class="video-card load-card" aria-label="Load YouTube battlemap">
-          <div class="card-label"><span class="label-icon">◈</span> LOAD BATTLEMAP</div>
+          <div class="card-label">LOAD BATTLEMAP</div>
           <div class="video-inputs">
             <input id="url" type="url" placeholder="Paste YouTube link…" aria-label="YouTube video link" autocomplete="off" spellcheck="false">
             <button type="button" class="primary" id="load" title="Load the selected battlemap">Load Map</button>
             <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
           </div>
         </section>
+        <svg class="perimeter-track" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect class="perimeter-beam" x="0.4" y="0.4" width="99.2" height="99.2" rx="0.7" pathLength="100" vector-effect="non-scaling-stroke"/>
+        </svg>
       </div>
       <div class="draw-top">
         <span class="tool-label" id="toolsHeading">TACTICAL TOOLS <span class="tool-remark">/ OVERLAY CONTROLS</span></span>
-        <button id="toolsToggle" type="button" aria-expanded="true" aria-controls="drawingTools">✎ Hide Tools</button>
+        <button id="toolsToggle" type="button" aria-expanded="true" aria-controls="toolsReveal">✎ Hide Tools</button>
       </div>
-      <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools">
+      <div class="tools-reveal" id="toolsReveal">
+        <div class="tools-reveal-inner">
+          <div class="drawing-tools" id="drawingTools" aria-label="Map annotation tools">
         <button id="undo" type="button" title="Undo last map edit" aria-label="Undo">↶</button>
         <button id="redo" type="button" title="Redo last undone edit" aria-label="Redo">↷</button>
         <span class="tool-separator" aria-hidden="true"></span>
@@ -1520,6 +1616,8 @@
         <button type="button" class="tool-btn" data-tool="erase" title="Erase a stroke or marker from the map" aria-label="Eraser" aria-pressed="false">⌫ Erase</button>
         <button id="clear" type="button" class="danger" title="Remove all drawings and markers from this map">Clear Map</button>
         <button type="button" class="tool-btn" data-tool="move" title="Drag a marker to reposition it" aria-label="Move markers" aria-pressed="false">✥ Move</button>
+          </div>
+        </div>
       </div>
       <div id="toolFeedback" class="tool-feedback" role="status" aria-live="polite" hidden></div>
       <p class="hint" id="notice">Choose Video to use YouTube controls. Drawings and markers stay with the map in fullscreen.</p>
@@ -1747,12 +1845,16 @@
       el('theme').addEventListener('change',e=>applyTheme(e.target.value));
 
       el('toolsToggle').addEventListener('click',()=>{
-        const visible=el('drawingTools').hidden;
-        el('drawingTools').hidden=!visible;
-        el('toolsToggle').textContent=visible?'✎ Hide Tools':'✎ Show Tools';
-        el('toolsToggle').setAttribute('aria-expanded',String(visible));
-        if (!visible) el('toolFeedback').hidden=true;
-        if (!visible && typeof setTool==='function') setTool('video');
+        const panel=el('toolsReveal');
+        const open=panel.classList.toggle('is-closed')===false;
+        panel.setAttribute('aria-hidden',String(!open));
+        panel.inert=!open; // Prevent hidden tools from remaining keyboard-focusable.
+        el('toolsToggle').textContent=open?'✎ Hide Tools':'✎ Show Tools';
+        el('toolsToggle').setAttribute('aria-expanded',String(open));
+        if (!open) {
+          el('toolFeedback').hidden=true;
+          setTool('video');
+        }
       });
 
       let favorites=[];
@@ -1879,8 +1981,14 @@
       };
       let collapsed=false,dragging=false;
       const toggleSidebar = () => {
+        const panel=el('sidebar');
+        // On mobile an explicit content height gives a smooth, accurate slide
+        // instead of the unreliable transition from height:auto to height:0.
+        panel.style.setProperty('--objectives-open-height',panel.scrollHeight+'px');
         collapsed=!collapsed;
         document.body.classList.toggle('sidebar-hidden',collapsed);
+        panel.setAttribute('aria-hidden',String(collapsed));
+        panel.inert=collapsed;
         el('sidebarToggle').textContent=collapsed?'Show Objectives':'Hide Objectives';
         el('sidebarToggle').setAttribute('aria-expanded',String(!collapsed));
       };
@@ -2115,7 +2223,7 @@
         // Keep the text visible until the next tool selection; no hover required.
         const feedback=el('toolFeedback');
         feedback.textContent=message;
-        feedback.hidden=el('drawingTools').hidden;
+        feedback.hidden=el('toolsReveal').classList.contains('is-closed');
       }
       function setTool(t,marker) {
         tool=t;
