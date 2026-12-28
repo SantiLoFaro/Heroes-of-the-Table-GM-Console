@@ -1910,6 +1910,10 @@
     }
 
 
+    /* In marker mode, only the visible fill of an existing shape is clickable.
+       The generous invisible hit halo remains available for Move and Erase. */
+    .annotation-layer[data-tool="marker"] .marker-hit-area{pointer-events:none}
+
     /* Heroes of the Table wordmark: adjusted to fit both the Sci-Fi and
        Fantasy top bars without changing controls or mobile navigation. */
     .brand-title strong{
@@ -2809,11 +2813,12 @@
             if (!Number.isFinite(x)||!Number.isFinite(y)) continue;
             const scale=clamp(Number(item.scale)||1,1,8);
             const group=node('g',{'data-anno-id':item.id,transform:`translate(${x} ${y}) scale(${scale})`});
-            // Transparent 66px hit area keeps marker editing easy at all zoom levels.
-            group.append(node('circle',{r:34,fill:'transparent','pointer-events':'all'}));
+            // The halo helps with Move/Erase. In marker mode, only the visible
+            // shape counts, so clicking outside it still creates a new marker.
+            group.append(node('circle',{class:'marker-hit-area',r:34,fill:'transparent','pointer-events':'all'}));
             const solid=item.color||'#ffcb69';
             const ink='#050c15';
-            const common={fill:solid,stroke:ink,'stroke-width':3,'stroke-linejoin':'round'};
+            const common={fill:solid,stroke:'none'};
             if (item.marker==='star') {
               const pts=Array.from({length:10},(_,i)=>{
                 const angle=-Math.PI/2 + i*Math.PI/5;
@@ -2869,7 +2874,7 @@
         el('drawColor').disabled=false; // Reused for both pen strokes and icons.
         const help=t==='video'?'Video — use the YouTube player controls.'
           :t==='pen'?'Draw — use your finger or pointer to draw on the map.'
-          :t==='marker'?((markerNames[selectedMarker]||'Marker')+' — tap to place; hold and drag to enlarge.')
+          :t==='marker'?((markerNames[selectedMarker]||'Marker')+' — tap/drag empty space to place and size; drag an existing shape to move it.')
           :t==='erase'?'Erase — tap a drawing or marker to remove it.'
           :'Move — drag a marker to reposition it.';
         toolHelp(help);
@@ -2926,11 +2931,19 @@
           return;
         }
         if (tool==='marker') {
-          saveHistory();
-          const item={id:newId(),type:'marker',marker:selectedMarker,color:el('drawColor').value,x,y,scale:1};
-          items.push(item);
-          active={kind:'marker',id:item.id,pointer:e.pointerId,x,y};
-          draw();
+          if (selected?.type==='marker') {
+            // Moving is temporary: keep the chosen shape tool selected so
+            // the next click on empty space can still create a new symbol.
+            // Defer undo history until the marker actually moves.
+            active={kind:'move',id:selected.id,dx:selected.x-x,dy:selected.y-y,
+              pointer:e.pointerId,pendingHistory:true};
+          } else {
+            saveHistory();
+            const item={id:newId(),type:'marker',marker:selectedMarker,color:el('drawColor').value,x,y,scale:1};
+            items.push(item);
+            active={kind:'marker',id:item.id,pointer:e.pointerId,x,y};
+            draw();
+          }
         } else if (tool==='move') {
           if (!selected || selected.type!=='marker') return;
           saveHistory();
@@ -2955,8 +2968,16 @@
         if (active.kind==='marker') {
           item.scale=clamp(Math.hypot(x-active.x,y-active.y)/29,1,8);
         } else if (active.kind==='move') {
-          item.x=clamp(x+active.dx,28,W-28);
-          item.y=clamp(y+active.dy,28,H-28);
+          const edge=34*clamp(Number(item.scale)||1,1,8);
+          const nextX=clamp(x+active.dx,edge,W-edge);
+          const nextY=clamp(y+active.dy,edge,H-edge);
+          if (nextX===item.x && nextY===item.y) return;
+          if (active.pendingHistory) {
+            saveHistory();
+            active.pendingHistory=false;
+          }
+          item.x=nextX;
+          item.y=nextY;
         } else {
           const prev=item.points[item.points.length-1];
           if (Math.hypot(x-prev[0],y-prev[1])>=2 && item.points.length<1200) item.points.push([x,y]);
