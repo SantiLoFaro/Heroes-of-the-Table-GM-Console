@@ -27,6 +27,8 @@ Both themes share the same controls and saved session data, while some interface
 
 ## Current map-tool interaction
 
+The free-form color input has been replaced by a compact popover with **10 fixed, moderately saturated colors**: Red, Orange, Yellow, Green, Turquoise, Blue, Purple, Pink, White and Black. Yellow is the default for new selections; the last selected color is saved per browser and reused for both freehand strokes and new shapes. Existing annotation colors remain unchanged. The palette uses the same controls in Modern, Fantasy and fullscreen.
+
 The **Video** and **Move** buttons have been removed to keep the toolbar compact. Both in the normal view and fullscreen, the tools are visible by default but **no drawing tool is selected**: the embedded player is interactive. Selecting **Draw**, **Erase** or a geometric marker activates the annotation layer. A click on empty space places a marker, while dragging it enlarges the new marker. Dragging an existing marker moves it directly, without changing tools. **Hide Tools** clears the selected tool and immediately returns control to the video. **Show Tools** reveals the toolbar with no active tool, so the player remains interactive until the GM selects one. Undo/Redo and per-map annotation saving are unchanged. Geometric shapes have no dark outlines.
 
 Embedded YouTube battle maps load with autoplay disabled, so the user starts playback with YouTube's native **Play** control. Looping remains enabled. Local video files retain their existing playback behavior.
