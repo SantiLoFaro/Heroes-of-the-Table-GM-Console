@@ -7,10 +7,10 @@ Heroes of the Table brings animated battle maps, session objectives, tactical an
 ## Project identity
 
 The app, browser tab, and both in-game themes use the **Heroes of the Table** name.
-The GitHub repository and future Pages URL will use **Heroes-of-the-Table-GM-Console** to distinguish the GM tool from the video channel.
+The GitHub repository and Pages URL use **Heroes-of-the-Table-GM-Console** to distinguish the GM tool from the video channel.
 Modern remains **Tactical Console**; Fantasy remains **War Table**. The video channel and this map-management console now share one brand.
 
-> **GitHub repository rename pending:** the repository is still hosted under its previous slug, which must be renamed through GitHub **Settings → General → Repository name**. GitHub Pages project-site URLs are not automatically redirected when the repository is renamed. Once the slug is changed to `Heroes-of-the-Table-GM-Console` and Pages is republished, update the website link below to `https://santilofaro.github.io/Heroes-of-the-Table-GM-Console/`. Browser storage key names from earlier versions are intentionally kept for backwards compatibility.
+> Browser storage key names from earlier versions are intentionally retained for backwards compatibility.
 
 ## Two immersive interfaces
 
@@ -25,6 +25,12 @@ Both themes share the same controls and saved session data, while some interface
 - **Load File** replaces the old label for opening a local image or video, without changing file loading.
 - Existing map bookmarks, session objectives, annotations, and preferences retain their original browser storage identifiers, so nothing needs to be migrated.
 
+## Current map-tool interaction
+
+The **Video** and **Move** buttons have been removed to keep the toolbar compact. Both in the normal view and fullscreen, the tools are visible by default but **no drawing tool is selected**: the embedded player is interactive. Selecting **Draw**, **Erase** or a geometric marker activates the annotation layer. A click on empty space places a marker, while dragging it enlarges the new marker. Dragging an existing marker moves it directly, without changing tools. **Hide Tools** clears the selected tool and immediately returns control to the video. **Show Tools** reveals the toolbar with no active tool, so the player remains interactive until the GM selects one. Undo/Redo and per-map annotation saving are unchanged. Geometric shapes have no dark outlines.
+
+Embedded YouTube battle maps load with autoplay disabled, so the user starts playback with YouTube's native **Play** control. Looping remains enabled. Local video files retain their existing playback behavior.
+
 ## Version 2.6: load local videos and images
 
 The **Load Battlemap** panel now offers both a YouTube URL and a **Load File** file picker. Locally selected **video** files (MP4/WebM are the recommended formats; MOV/OGG/M4V may work where browser codecs allow) load directly in the stage with native playback controls, muted autoplay, and seamless looping. Local **images** (PNG, JPG, WebP, GIF, AVIF or BMP where supported) fill the stage without cropping (`object-fit: contain`).
@@ -37,7 +43,7 @@ Native fullscreen and iOS/Safari fallback fullscreen now include the **same shar
 
 The top-right **Hide Tools / Show Tools** toggle sits beside the fullscreen exit button. After about 3 seconds of mouse inactivity, only the toggle softly disappears; the drawing toolbar remains open until the user deliberately hides it. Moving the mouse across the fullscreen view or its top edge makes the toggle appear again; touch also wakes it. While the toggle is asleep in Video mode only, a temporary transparent interaction surface captures the first pointer movement over YouTube's cross-origin iframe, then immediately disappears so the video player remains usable. Drawing and marker modes are never covered.
 
-When hiding the toolbar, the active tool returns to Video mode so invisible drawing controls never block the embedded player. The dock supports horizontal scrolling on small screens; blue/cyan styling in Modern and gold/brown in Fantasy. Reduced-motion preferences are respected. Favorites, objectives, per-video annotations and storage formats are unchanged.
+When hiding the toolbar, the active annotation tool is cleared so invisible drawing controls never block the embedded player. Showing the toolbar also starts with no tool selected. The dock supports horizontal scrolling on small screens; blue/cyan styling in Modern and gold/brown in Fantasy. Reduced-motion preferences are respected. Favorites, objectives, per-video annotations and storage formats are unchanged.
 
 ## Version 2.4: click the empty map to enter a YouTube link
 
@@ -68,13 +74,13 @@ The **Fantasy** theme now uses the user-approved antique world map artwork from 
 
 ## Map collections: Modern / Fantasy
 
-**Saved Maps** has two compact tabs, **Modern** and **Fantasy**. The built-in catalog contains **84 Modern maps**, including Cyberpunk, Sci-Fi, interior, exterior and scrolling battle maps, and **14 Fantasy maps**. The selection is independent of the application's visual Sci-Fi/Fantasy theme and persists locally.
+**Saved Maps** has two compact tabs, **Modern** and **Fantasy**. The built-in catalog contains **84 Modern maps**, including Cyberpunk, Sci-Fi, interior, exterior and scrolling battle maps, and **15 Fantasy maps**. The selection is independent of the application's visual Sci-Fi/Fantasy theme and persists locally.
 
 Map groups are stored as `group: "modern" | "fantasy"` in `maps.json`. Existing catalog favorites without this property are automatically classified by their video ID; manually saved future maps join whichever tab was active when saved. User-edited titles and removed favorites are preserved.
 
 ## Heroes of the Table channel map catalog
 
-**98 Grid battle maps** from [Heroes of the Table](https://www.youtube.com/@Heroes_of_the_Table) are listed in the public `maps.json` catalog. The catalog excludes old No Grid variants and short promotional collection videos.
+**99 Grid battle maps** from [Heroes of the Table](https://www.youtube.com/@Heroes_of_the_Table) are listed in the public `maps.json` catalog. The catalog excludes old No Grid variants and short promotional collection videos.
 
 The web app fetches this file on page load and offers newly cataloged maps inside **Saved Maps**. This only appends IDs never previously offered to that browser. Existing local favorites and user-edited names are retained; removing a catalog map locally stays removed.
 
@@ -84,7 +90,7 @@ The web app fetches this file on page load and offers newly cataloged maps insid
 
 - **Animated battle maps:** YouTube links, standard player controls, looping, and a fullscreen map view.
 - **Objectives:** editable titles, descriptions, status colors, progress tracking, and drag-and-drop ordering on desktop and touchscreen.
-- **Tactical map tools:** freehand drawing, five geometric markers, move and erase tools, undo/redo, and clear-map action.
+- **Tactical map tools:** freehand drawing, five geometric markers with direct drag-to-move and drag-to-resize interactions, eraser, undo/redo, and clear-map action.
 - **Saved Maps:** bookmark and quickly recall favorite YouTube battle maps.
 - **Flexible workspace:** resizable objectives panel, collapsible tools, and responsive layouts for desktop, tablet, and mobile.
 - **Local persistence:** missions, sorting, bookmarks, map annotations, and theme preferences are stored automatically in the browser.
@@ -108,7 +114,7 @@ Data is stored in browser `localStorage`, **not on GitHub**. It is tied to each 
 
 Published using **GitHub Pages** from the `main` branch at the repository root.
 
-[Open Heroes of the Table (current GitHub Pages URL)](https://santilofaro.github.io/i-NovaFrame-Mission-Control/)
+[Open Heroes of the Table](https://santilofaro.github.io/Heroes-of-the-Table-GM-Console/)
 
 ## Project status
 
