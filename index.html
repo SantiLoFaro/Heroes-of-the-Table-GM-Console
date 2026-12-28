@@ -1963,6 +1963,23 @@
       .drawing-tools .color-trigger{min-height:42px;width:48px;min-width:48px}
     }
 
+    /* Windowed battlemap: keep the outer player exactly 16:9, not just
+       its inner stage. The previous flex:1 player filled an arbitrary-height
+       desktop grid row, leaving unused black side bands on wide layouts.
+       Let the document grow vertically rather than letterboxing the map. */
+    .layout{
+      height:auto;
+      min-height:calc(100dvh - 70px);
+    }
+    .video-area .player{
+      flex:0 0 auto;
+      width:100%;
+      height:auto;
+      min-height:0;
+      aspect-ratio:16 / 9;
+    }
+    /* Fullscreen still follows its independent edge-to-edge rules. */
+
     /* In marker mode, only the visible fill of an existing shape is clickable.
        The generous invisible hit halo remains available for Move and Erase. */
     .annotation-layer[data-tool="marker"] .marker-hit-area{pointer-events:none}
