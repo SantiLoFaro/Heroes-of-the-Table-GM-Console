@@ -1980,6 +1980,11 @@
     }
     /* Fullscreen still follows its independent edge-to-edge rules. */
 
+    /* Letter Tokens use the normal 48-unit marker size, no border, and just
+       enough shadow to stay distinct from bright or intricate battle maps. */
+    .letter-token-disc{filter:drop-shadow(0 1px 2px rgba(0,0,0,.52))}
+    .letter-token-text{pointer-events:none;user-select:none}
+
     /* In marker mode, only the visible fill of an existing shape is clickable.
        The generous invisible hit halo remains available for Move and Erase. */
     .annotation-layer[data-tool="marker"] .marker-hit-area{pointer-events:none}
@@ -2127,6 +2132,7 @@
         <button type="button" class="marker-btn" data-marker="circle" title="Place a solid circle marker" aria-label="Circle marker" aria-pressed="false">●</button>
         <button type="button" class="marker-btn" data-marker="square" title="Place a solid square marker" aria-label="Square marker" aria-pressed="false">■</button>
         <button type="button" class="marker-btn" data-marker="triangle" title="Place a solid triangle marker" aria-label="Triangle marker" aria-pressed="false">▲</button>
+        <button type="button" class="marker-btn" data-marker="letter" title="Letter Tokens: place A, B, C…; drag to resize or move" aria-label="Letter Tokens" aria-pressed="false">Ⓐ</button>
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="tool-btn" data-tool="erase" title="Erase a stroke or marker from the map" aria-label="Eraser" aria-pressed="false">⌫ Erase</button>
         <button id="clear" type="button" class="danger" title="Remove all drawings and markers from this map">Clear Map</button>
@@ -2827,7 +2833,45 @@
       // All geometry is in SVG viewBox coordinates; marker positions are stored
       // per YouTube ID, so a different battlemap has different annotations.
       const annoKey = () => `nova_frame_annotations_v1_${currentVideoId}`;
+      const letterCounterKey = () => `nova_frame_letter_token_counter_v1_${currentVideoId}`;
       let items=[],history=[],redoStack=[],tool='video',selectedMarker='star',active=null;
+      let nextLetterTokenIndex=0;
+      // Spreadsheet-style labels: A–Z, AA–AZ, BA… Kept per battlemap.
+      function letterForIndex(index) {
+        let n=index+1,label='';
+        while(n>0) {
+          n--;
+          label=String.fromCharCode(65+n%26)+label;
+          n=Math.floor(n/26);
+        }
+        return label;
+      }
+      function indexForLetter(value) {
+        if(typeof value!=='string'||!/^[A-Z]{1,5}$/.test(value))return -1;
+        let n=0;
+        for(const letter of value)n=n*26+letter.charCodeAt(0)-64;
+        return n-1;
+      }
+      function nextLetterFromItems() {
+        let highest=-1;
+        for(const item of items) {
+          if(item.type==='marker' && item.marker==='letter') {
+            highest=Math.max(highest,indexForLetter(item.letter));
+          }
+        }
+        return highest+1;
+      }
+      // Choose dark/light text by relative luminance of the background.
+      function tokenTextColor(hex) {
+        const color=/^#[0-9a-f]{6}$/i.test(hex||'')?hex:'#F2F1EB';
+        const rgb=[1,3,5].map(i=>{
+          const v=parseInt(color.slice(i,i+2),16)/255;
+          return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+        });
+        const luminance=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+        // White/black chosen for maximum contrast without adding a stroke.
+        return luminance>.179?'#191B20':'#FFFFFF';
+      }
       const markerStyles = {
         hero:   {symbol:'◆',fill:'#27644e',stroke:'#76ecc2'},
         enemy:  {symbol:'⚔',fill:'#853741',stroke:'#ff9b9b'},
@@ -2840,11 +2884,15 @@
         history=[];
         redoStack=[];
         items=[];
+        nextLetterTokenIndex=0;
         if (currentVideoId) {
           try {
             const saved=JSON.parse(localStorage.getItem(annoKey()) || '[]');
             if (Array.isArray(saved)) items=saved.filter(x => x && ['stroke','marker'].includes(x.type)).slice(0,350);
           } catch (_) {}
+          const savedIndex=Number(safeLoad(letterCounterKey(),'0'));
+          nextLetterTokenIndex=Math.max(nextLetterFromItems(),
+            Number.isSafeInteger(savedIndex)&&savedIndex>=0?savedIndex:0);
         }
         draw();
       }
@@ -2915,6 +2963,18 @@
               group.append(node('polygon',{points:pts,...common}));
             } else if (item.marker==='circle') {
               group.append(node('circle',{r:24,...common}));
+            } else if (item.marker==='letter') {
+              group.append(node('circle',{class:'letter-token-disc',r:24,...common}));
+              const label=typeof item.letter==='string'?item.letter:'A';
+              const text=node('text',{
+                class:'letter-token-text',x:0,y:1,fill:tokenTextColor(solid),
+                'font-family':'Arial, Segoe UI, sans-serif',
+                'font-size':label.length===1?29:label.length===2?21:15,
+                'font-weight':750,'text-anchor':'middle',
+                'dominant-baseline':'central'
+              });
+              text.textContent=label;
+              group.append(text);
             } else if (item.marker==='square') {
               group.append(node('rect',{x:-23,y:-23,width:46,height:46,rx:2,...common}));
             } else if (item.marker==='triangle') {
@@ -2940,7 +3000,7 @@
         }
         overlay.replaceChildren(frag);
       }
-      const markerNames={star:'Star',cross:'X',circle:'Circle',square:'Square',triangle:'Triangle'};
+      const markerNames={star:'Star',cross:'X',circle:'Circle',square:'Square',triangle:'Triangle',letter:'Letter Tokens'};
 
       // Fixed saturated palette, shared by Modern/Fantasy and window/fullscreen.
       // Only the chosen color is stored; annotations keep their saved color.
@@ -3053,6 +3113,9 @@
         if (!items.length) return;
         if (!confirm('Clear all drawings and markers from this battlemap?')) return;
         saveHistory();items=[];draw();saveAnnotations();
+        // Clear Map starts a fresh token sequence; undo can restore old ones.
+        nextLetterTokenIndex=0;
+        safeStore(letterCounterKey(),'0');
       });
 
       function pickedItem(e) {
@@ -3081,6 +3144,12 @@
           } else {
             saveHistory();
             const item={id:newId(),type:'marker',marker:selectedMarker,color:selectedDrawingColor,x,y,scale:1};
+            if(selectedMarker==='letter') {
+              // Increment only for new letter tokens, not moves or other shapes.
+              nextLetterTokenIndex=Math.max(nextLetterTokenIndex,nextLetterFromItems());
+              item.letter=letterForIndex(nextLetterTokenIndex++);
+              safeStore(letterCounterKey(),String(nextLetterTokenIndex));
+            }
             items.push(item);
             active={kind:'marker',id:item.id,pointer:e.pointerId,x,y};
             draw();
