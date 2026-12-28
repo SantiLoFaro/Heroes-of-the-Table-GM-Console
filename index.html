@@ -1921,7 +1921,7 @@
     }
     .drawing-tools .color-preview{
       display:block;width:22px;height:22px;border-radius:4px;flex:none;
-      background:var(--selected-color,#DFB83D);
+      background:var(--selected-color,#F2F1EB);
       box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.17);
     }
     .drawing-tools .color-caret{font-size:15px;line-height:1;opacity:.8}
@@ -2102,7 +2102,7 @@
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="tool-btn" data-tool="pen" title="Draw freehand on the battlemap" aria-label="Pen tool" aria-pressed="false">✎ Draw</button>
         <div class="color-picker">
-          <button id="drawColor" class="color-trigger" type="button" aria-label="Choose drawing and marker color" aria-expanded="false" aria-controls="colorPalette" aria-haspopup="dialog" title="Color: Yellow">
+          <button id="drawColor" class="color-trigger" type="button" aria-label="Choose drawing and marker color" aria-expanded="false" aria-controls="colorPalette" aria-haspopup="dialog" title="Color: White">
             <span class="color-preview" aria-hidden="true"></span><span class="color-caret" aria-hidden="true">⌄</span>
           </button>
           <div id="colorPalette" class="color-palette" popover="auto" role="dialog" aria-label="Choose drawing color">
@@ -2948,7 +2948,7 @@
       const DRAW_COLORS=[{"name":"Red","hex":"#D4515A"},{"name":"Orange","hex":"#E18743"},{"name":"Yellow","hex":"#DFB83D"},{"name":"Green","hex":"#43AB70"},{"name":"Turquoise","hex":"#2DAFA8"},{"name":"Blue","hex":"#478DDB"},{"name":"Purple","hex":"#9568D3"},{"name":"Pink","hex":"#D16C9C"},{"name":"White","hex":"#F2F1EB"},{"name":"Black","hex":"#191B20"}];
       const colorTrigger=el('drawColor');
       const colorPalette=el('colorPalette');
-      let selectedDrawingColor='#DFB83D';
+      let selectedDrawingColor='#F2F1EB';
       function chooseDrawingColor(hex,persist=true) {
         const color=DRAW_COLORS.find(c=>c.hex===String(hex).toUpperCase());
         if (!color) return;
@@ -2978,7 +2978,7 @@
         colorPalette.style.left=Math.round(x)+'px';
         colorPalette.style.top=Math.round(Math.max(pad,Math.min(window.innerHeight-popup.height-pad,y)))+'px';
       }
-      chooseDrawingColor(safeLoad(DRAW_COLOR_KEY,'#DFB83D'),false);
+      chooseDrawingColor(safeLoad(DRAW_COLOR_KEY,'#F2F1EB'),false);
       colorTrigger.addEventListener('click',()=>{
         if(colorPalette.matches(':popover-open')) {closeColorPalette();return;}
         colorPalette.showPopover();
