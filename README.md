@@ -25,6 +25,14 @@ Both themes share the same controls and saved session data, while some interface
 - **Load File** replaces the old label for opening a local image or video, without changing file loading.
 - Existing map bookmarks, session objectives, annotations, and preferences retain their original browser storage identifiers, so nothing needs to be migrated.
 
+## Objective tabs and local data backups
+
+The Objectives sidebar supports multiple independent named tabs (for example **Main Quest**, **Side Quests**, **Session 2**), each with its own progress meter, ordered missions/quests, and editable states. Use **+** to add tabs; rename, move left/right or delete the selected tab with the compact buttons beneath them. Deleting a tab requires confirmation. All existing objectives migrate automatically into the first tab without discarding the original legacy stored list.
+
+**Export Data** downloads a JSON backup containing all application-owned browser localStorage data: objectives and tabs, favorites, per-map drawings, colored Letter Tokens and counters, settings and custom names. **Import Data** checks the backup format and confirms before replacing existing console data; after import the page reloads. Export before importing if you may want to keep current data. Backup and restore work entirely in your browser and need no user account or server. Original local video/image files are **not included** and must be selected again. Backups reflect each device's own data only.
+
+The Fantasy map **Underdark Crystal Cavern** is present in the catalog with a release timestamp of January 3, 2027 at 12:00 Italy time. The app skips the entry until that timestamp and offers it on the next catalog load/reload, once YouTube has made the video public. The catalog contains 100 maps total (84 Modern and 16 Fantasy), counting this upcoming entry.
+
 ## Current map-tool interaction
 
 The free-form color input has been replaced by a compact popover with **10 fixed, moderately saturated colors**: Red, Orange, Yellow, Green, Turquoise, Blue, Purple, Pink, White and Black. White is the default for new selections; the last selected color is saved per browser and reused for both freehand strokes and new shapes. Existing annotation colors remain unchanged. The palette uses the same controls in Modern, Fantasy and fullscreen.
