@@ -1980,6 +1980,25 @@
     }
     /* Fullscreen still follows its independent edge-to-edge rules. */
 
+    /* Objective groups and local backup tools. Compact in both themes. */
+    .objective-tabs-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+    .objective-tabs{display:flex;flex:1;min-width:0;gap:5px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+    .objective-tabs button{max-width:180px;min-width:74px;padding:8px 11px;overflow:hidden;text-overflow:ellipsis;
+      border-radius:5px;font-size:12px;border:1px solid var(--rim);background:var(--paper-2);color:var(--muted)}
+    .objective-tabs button[aria-selected="true"]{background:var(--accent-hover);color:var(--ink);
+      border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+    #addObjectiveTab{flex:none;padding:6px 12px;font-size:19px;line-height:1}
+    .objective-tab-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .objective-tab-actions button{flex:1;min-width:0;padding:7px 8px;font-size:11px}
+    .objective-tab-actions #renameObjectiveTab{flex:2}
+    .objective-tab-actions #deleteObjectiveTab{flex:2}
+    .backup-controls{display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--rim)}
+    .backup-controls button{flex:1;min-width:0;font-size:12px;padding:9px 5px}
+    body[data-theme="fantasy"] .objective-tabs button{font-family:Georgia,serif}
+    body[data-theme="fantasy"] .objective-tabs button[aria-selected="true"]{
+      background:#745332;color:#fff0d6;border-color:#e3b46b}
+    @media(max-width:860px){.objective-tab-actions button{min-height:38px}.backup-controls button{min-height:42px}}
+
     /* Letter Tokens use the normal 48-unit marker size, no border, and just
        enough shadow to stay distinct from bright or intricate battle maps. */
     .letter-token-disc{filter:drop-shadow(0 1px 2px rgba(0,0,0,.52))}
@@ -2145,8 +2164,20 @@
     <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Resize objectives panel" aria-orientation="vertical" title="Drag to resize; or use the arrow keys">⋮</div>
     <aside class="sidebar" id="sidebar">
       <div class="sidebarhead"><h2>OBJECTIVES</h2><button class="primary" id="add">+ New Mission</button></div>
+      <div class="objective-tabs-row"><div id="objectiveTabs" class="objective-tabs" role="tablist" aria-label="Objective groups"></div><button type="button" id="addObjectiveTab" title="New objective tab" aria-label="Add objective tab">＋</button></div>
+      <div class="objective-tab-actions" aria-label="Selected tab controls">
+        <button type="button" id="renameObjectiveTab" title="Rename selected tab">Rename</button>
+        <button type="button" id="moveObjectiveTabLeft" title="Move selected tab left" aria-label="Move tab left">←</button>
+        <button type="button" id="moveObjectiveTabRight" title="Move selected tab right" aria-label="Move tab right">→</button>
+        <button type="button" id="deleteObjectiveTab" class="danger" title="Delete selected tab">Delete Tab</button>
+      </div>
       <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 of 0 objectives completed</div></div>
       <div class="missions" id="missions"></div>
+      <div class="backup-controls" aria-label="Local data backup and restore">
+        <button type="button" id="exportData" title="Download your saved console data as JSON">Export Data</button>
+        <button type="button" id="importData" title="Restore a previously exported JSON backup">Import Data</button>
+        <input type="file" id="importDataFile" accept=".json,application/json" hidden aria-label="Choose console backup JSON">
+      </div>
     </aside>
   </main>
 
@@ -2165,21 +2196,130 @@
       const missionName = () => fantasyMode() ? 'quest' : 'mission';
       const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
 
-      let missions = [];
+      // v3 objective groups. On first load migrate the original flat mission
+      // list into a default group without altering its legacy storage key.
+      const OBJECTIVE_TABS_KEY='nova_frame_objective_tabs_v1';
+      const cleanMissions = data => Array.isArray(data) ? data.slice(0,1000)
+        .filter(x => x && typeof x==='object')
+        .map(x=>({
+          id:String(x.id||newId()).slice(0,100),
+          title:String(x.title||'').slice(0,500),
+          description:String(x.description||'').slice(0,15000),
+          status:STATES.includes(x.status)?x.status:'Disponibile'
+        })) : [];
+      let objectiveTabs=[],activeObjectiveTabId='',missions=[];
+      let loadedObjectiveTabs=false;
       try {
-        const data = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '[]');
-        if (Array.isArray(data)) missions = data.filter(x => x && typeof x === 'object').map(x => ({
-          id: String(x.id || newId()),
-          title: String(x.title || ''),
-          description: String(x.description || ''),
-          status: STATES.includes(x.status) ? x.status : 'Disponibile'
-        }));
-      } catch (_) {}
-
-      const saveMissions = () => {
-        try { localStorage.setItem(MISSIONS_KEY, JSON.stringify(missions)); }
-        catch (_) { el('notice').textContent = 'Browser storage is full: objectives could not be saved.'; }
-      };
+        const data=JSON.parse(localStorage.getItem(OBJECTIVE_TABS_KEY)||'null');
+        if(data && data.version===1 && Array.isArray(data.tabs) && data.tabs.length){
+          objectiveTabs=data.tabs.slice(0,100).filter(x=>x && typeof x==='object').map(x=>({
+            id:String(x.id||newId()).slice(0,100),
+            name:String(x.name||'Objectives').slice(0,65),
+            missions:cleanMissions(x.missions)
+          }));
+          if(objectiveTabs.length){
+            activeObjectiveTabId=String(data.activeTabId||'');
+            loadedObjectiveTabs=true;
+          }
+        }
+      } catch(_){}
+      if(!loadedObjectiveTabs){
+        let legacy=[];
+        try{legacy=cleanMissions(JSON.parse(localStorage.getItem(MISSIONS_KEY)||'[]'));}catch(_){}
+        const defaultTab={id:newId(),name:'Main Quest',missions:legacy};
+        objectiveTabs=[defaultTab];
+        activeObjectiveTabId=defaultTab.id;
+      }
+      function activeObjectiveTab(){
+        return objectiveTabs.find(t=>t.id===activeObjectiveTabId)||objectiveTabs[0];
+      }
+      function syncObjectiveTab(){
+        const tab=activeObjectiveTab();
+        activeObjectiveTabId=tab.id;
+        missions=tab.missions;
+      }
+      syncObjectiveTab();
+      function saveMissions() {
+        try {
+          localStorage.setItem(OBJECTIVE_TABS_KEY,JSON.stringify({
+            version:1,activeTabId:activeObjectiveTabId,tabs:objectiveTabs
+          }));
+        } catch(_) {
+          el('notice').textContent='Browser storage is full: objective tabs could not be saved.';
+        }
+      }
+      if(!loadedObjectiveTabs)saveMissions();
+      function renderObjectiveTabs(){
+        const root=el('objectiveTabs');
+        root.replaceChildren();
+        objectiveTabs.forEach(tab=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.role='tab';
+          button.textContent=tab.name;
+          button.title=tab.name;
+          button.setAttribute('aria-selected',String(tab.id===activeObjectiveTabId));
+          button.tabIndex=tab.id===activeObjectiveTabId?0:-1;
+          button.addEventListener('click',()=>{
+            if(tab.id===activeObjectiveTabId)return;
+            activeObjectiveTabId=tab.id;
+            syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+          });
+          button.addEventListener('keydown',e=>{
+            if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+            e.preventDefault();
+            let index=objectiveTabs.findIndex(t=>t.id===tab.id);
+            if(e.key==='Home')index=0;
+            else if(e.key==='End')index=objectiveTabs.length-1;
+            else index=(index+(e.key==='ArrowRight'?1:-1)+objectiveTabs.length)%objectiveTabs.length;
+            activeObjectiveTabId=objectiveTabs[index].id;
+            syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+            root.children[index]?.focus();
+          });
+          root.append(button);
+        });
+        const i=objectiveTabs.findIndex(t=>t.id===activeObjectiveTabId);
+        el('moveObjectiveTabLeft').disabled=i<=0;
+        el('moveObjectiveTabRight').disabled=i>=objectiveTabs.length-1;
+        el('deleteObjectiveTab').disabled=objectiveTabs.length===1;
+        el('addObjectiveTab').disabled=objectiveTabs.length>=100;
+      }
+      el('addObjectiveTab').addEventListener('click',()=>{
+        if(objectiveTabs.length>=100)return;
+        const name=prompt('Name for the new objective tab:', 'New Quest');
+        if(name===null)return;
+        const tab={id:newId(),name:name.trim().slice(0,65)||'New Quest',missions:[]};
+        objectiveTabs.push(tab);
+        activeObjectiveTabId=tab.id;
+        syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+      });
+      el('renameObjectiveTab').addEventListener('click',()=>{
+        const tab=activeObjectiveTab();
+        const value=prompt('Rename objective tab:',tab.name);
+        if(value===null)return;
+        tab.name=value.trim().slice(0,65)||tab.name;
+        saveMissions();renderObjectiveTabs();
+      });
+      function moveObjectiveTab(delta){
+        const index=objectiveTabs.findIndex(t=>t.id===activeObjectiveTabId);
+        const destination=index+delta;
+        if(destination<0||destination>=objectiveTabs.length)return;
+        const [tab]=objectiveTabs.splice(index,1);
+        objectiveTabs.splice(destination,0,tab);
+        saveMissions();renderObjectiveTabs();
+      }
+      el('moveObjectiveTabLeft').addEventListener('click',()=>moveObjectiveTab(-1));
+      el('moveObjectiveTabRight').addEventListener('click',()=>moveObjectiveTab(1));
+      el('deleteObjectiveTab').addEventListener('click',()=>{
+        if(objectiveTabs.length<=1)return;
+        const tab=activeObjectiveTab();
+        if(!confirm('Delete the tab "'+tab.name+'" and all '+tab.missions.length+' objectives inside?'))return;
+        const index=objectiveTabs.findIndex(t=>t.id===tab.id);
+        objectiveTabs.splice(index,1);
+        activeObjectiveTabId=objectiveTabs[Math.min(index,objectiveTabs.length-1)].id;
+        syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+      });
+      renderObjectiveTabs();
 
       // Mission order is stored in the same array as their contents, so it
       // survives a reload without any localStorage migration.
@@ -2189,6 +2329,7 @@
           .map(card => byId.get(card.dataset.missionId)).filter(Boolean);
         if (ordered.length !== missions.length) return;
         missions = ordered;
+        activeObjectiveTab().missions=missions;
         saveMissions();
       }
 
@@ -2312,6 +2453,7 @@
           del.addEventListener('click', () => {
             if (confirm('Delete this ' + missionName() + '?')) {
               missions = missions.filter(x => x.id !== m.id);
+              activeObjectiveTab().missions=missions;
               saveMissions(); renderMissions();
             }
           });
@@ -2334,6 +2476,96 @@
       });
       renderMissions();
 
+
+      // Offline backup includes all app-owned localStorage keys: settings,
+      // objectives, custom names/favorites, annotations, and letter counters.
+      // Original local video/image bytes are not retained by the browser.
+      const BACKUP_PREFIX='nova_frame_';
+      el('exportData').addEventListener('click',()=>{
+        try {
+          saveMissions();
+          const storage={};
+          for(let i=0;i<localStorage.length;i++){
+            const key=localStorage.key(i);
+            if(key?.startsWith(BACKUP_PREFIX))storage[key]=localStorage.getItem(key);
+          }
+          const backup={format:'heroes-of-the-table-backup',version:1,
+            exportedAt:new Date().toISOString(),storage};
+          const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+          const url=URL.createObjectURL(blob);
+          const link=document.createElement('a');
+          link.href=url;
+          link.download='heroes-of-the-table-backup-'+new Date().toISOString().slice(0,10)+'.json';
+          document.body.append(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),2000);
+          el('notice').textContent='Backup downloaded. Local video/image files are not included.';
+        }catch(error){
+          el('notice').textContent='Could not export data. Check browser storage permissions.';
+        }
+      });
+      const backupFile=el('importDataFile');
+      el('importData').addEventListener('click',()=>{
+        backupFile.value='';
+        backupFile.click();
+      });
+      backupFile.addEventListener('change',async()=>{
+        const file=backupFile.files?.[0];
+        if(!file)return;
+        if(file.size>12*1024*1024){
+          alert('Backup is too large (12 MB maximum).');return;
+        }
+        let backup;
+        try{backup=JSON.parse(await file.text());}catch(_){
+          alert('This is not a valid JSON backup.');return;
+        }
+        if(!backup || backup.format!=='heroes-of-the-table-backup' ||
+            backup.version!==1 || !backup.storage ||
+            typeof backup.storage!=='object' || Array.isArray(backup.storage)){
+          alert('Unsupported backup format. Use a Heroes of the Table export.');return;
+        }
+        const entries=Object.entries(backup.storage);
+        if(entries.length>2500 || !entries.every(([key,value])=>
+          key.startsWith(BACKUP_PREFIX) && key.length<=250 &&
+          typeof value==='string' && value.length<=9*1024*1024)){
+          alert('Backup contains unsupported data. Nothing was imported.');return;
+        }
+        // Validate the new tab schema before modifying existing browser data.
+        if(Object.prototype.hasOwnProperty.call(backup.storage,OBJECTIVE_TABS_KEY)){
+          try{
+            const data=JSON.parse(backup.storage[OBJECTIVE_TABS_KEY]);
+            if(data.version!==1 || !Array.isArray(data.tabs) || !data.tabs.length ||
+              data.tabs.length>100 || data.tabs.some(tab=>
+                !tab || typeof tab.name!=='string' || typeof tab.id!=='string' ||
+                !Array.isArray(tab.missions) || tab.missions.length>1000))
+              throw Error('Invalid tabs');
+          }catch(_){alert('Backup has invalid objective tabs. Nothing was imported.');return;}
+        }
+        if(!confirm('Import this backup? This REPLACES all existing local console data on this device. Export your current data first if you need it.'))return;
+        const previous={};
+        try{
+          const existing=[];
+          for(let i=0;i<localStorage.length;i++){
+            const key=localStorage.key(i);
+            if(key?.startsWith(BACKUP_PREFIX))existing.push(key);
+          }
+          existing.forEach(key=>previous[key]=localStorage.getItem(key));
+          existing.forEach(key=>localStorage.removeItem(key));
+          entries.forEach(([key,value])=>localStorage.setItem(key,value));
+          location.reload();
+        }catch(_){
+          // Restore earlier data in case storage quota is exhausted mid-import.
+          try{
+            const written=[];
+            for(let i=0;i<localStorage.length;i++){
+              const key=localStorage.key(i);
+              if(key?.startsWith(BACKUP_PREFIX))written.push(key);
+            }
+            written.forEach(key=>localStorage.removeItem(key));
+            Object.entries(previous).forEach(([key,value])=>localStorage.setItem(key,value));
+          }catch(_){}
+          alert('Import failed. Previous data restoration was attempted; check storage space.');
+        }
+      });
 
       // The settings are intentionally stored only in this browser (no account/database).
       const THEME_KEY='nova_frame_theme_v1';
