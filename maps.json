@@ -2,9 +2,18 @@
   "schemaVersion": 1,
   "source": "https://www.youtube.com/@Heroes_of_the_Table",
   "channelId": "UCLemZnQ3q9u89D9Vu9I-juA",
-  "updated": "2026-12-27",
+  "updated": "2026-12-31",
   "description": "Public 1-hour animated battle maps with Grid only. Titles and links from Heroes of the Table public Videos tab.",
   "maps": [
+    {
+      "id": "DTHzgYaj_Uk",
+      "name": "Underdark Crystal Cavern",
+      "category": "Fantasy",
+      "url": "https://www.youtube.com/watch?v=DTHzgYaj_Uk",
+      "title": "Underdark Crystal Cavern | DnD Fantasy Animated Battle Map | 1 Hour Seamless Loop | Grid",
+      "group": "fantasy",
+      "availableAt": "2027-01-03T12:00:00+01:00"
+    },
     {
       "id": "pgBjPasTBDM",
       "name": "Dwarven Vault",
