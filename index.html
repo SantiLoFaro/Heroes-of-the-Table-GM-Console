@@ -1983,21 +1983,37 @@
     /* Objective groups and local backup tools. Compact in both themes. */
     .objective-tabs-row{display:flex;align-items:stretch;gap:6px;min-width:0}
     .objective-tabs{display:flex;flex:1;min-width:0;gap:5px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
-    .objective-tabs button{max-width:180px;min-width:74px;padding:8px 11px;overflow:hidden;text-overflow:ellipsis;
-      border-radius:5px;font-size:12px;border:1px solid var(--rim);background:var(--paper-2);color:var(--muted)}
-    .objective-tabs button[aria-selected="true"]{background:var(--accent-hover);color:var(--ink);
-      border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
-    #addObjectiveTab{flex:none;padding:6px 12px;font-size:19px;line-height:1}
-    .objective-tab-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .objective-tab-actions button{flex:1;min-width:0;padding:7px 8px;font-size:11px}
-    .objective-tab-actions #renameObjectiveTab{flex:2}
-    .objective-tab-actions #deleteObjectiveTab{flex:2}
+    .objective-tab{display:flex;align-items:center;min-width:0;max-width:225px;flex:0 0 auto;
+      border:1px solid var(--rim);border-radius:5px;background:var(--paper-2);
+      transition:background .15s ease,border-color .15s ease}
+    .objective-tab[data-active="true"]{background:var(--accent-hover);border-color:var(--accent);
+      box-shadow:inset 0 -2px 0 var(--accent)}
+    .objective-tabs .objective-tab-select{flex:1;min-width:74px;max-width:180px;overflow:hidden;
+      text-overflow:ellipsis;padding:8px 11px;border:0;border-radius:4px;
+      background:transparent!important;color:var(--muted);font-size:12px}
+    .objective-tabs .objective-tab-select[aria-selected="true"]{color:var(--ink);font-weight:650}
+    .objective-tab-actions{display:flex;align-items:center;gap:2px;padding-right:4px}
+    .objective-tabs .objective-tab-icon{display:inline-flex;align-items:center;justify-content:center;
+      padding:0;width:27px;height:29px;min-width:27px;border:0;border-radius:4px;
+      background:transparent;color:var(--ink);font:600 16px/1 'Segoe UI',sans-serif}
+    .objective-tabs .objective-tab-icon:hover,.objective-tabs .objective-tab-icon:focus-visible{
+      background:#ffffff22;color:#fff}
+    .objective-tabs .objective-tab-icon:disabled{opacity:.3;cursor:default}
+    .objective-tab[data-active="false"] .objective-tab-actions{display:none}
+    .new-mission-bottom{align-self:stretch;flex:none;min-height:41px;margin-top:0;
+      border:1px dashed var(--accent);background:transparent;color:var(--ink)}
+    .new-mission-bottom:hover{background:var(--accent-hover);border-style:solid}
     .backup-controls{display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--rim)}
     .backup-controls button{flex:1;min-width:0;font-size:12px;padding:9px 5px}
-    body[data-theme="fantasy"] .objective-tabs button{font-family:Georgia,serif}
-    body[data-theme="fantasy"] .objective-tabs button[aria-selected="true"]{
-      background:#745332;color:#fff0d6;border-color:#e3b46b}
-    @media(max-width:860px){.objective-tab-actions button{min-height:38px}.backup-controls button{min-height:42px}}
+    body[data-theme="fantasy"] .objective-tab{border-color:#785c3b;background:#2b2017}
+    body[data-theme="fantasy"] .objective-tab[data-active="true"]{
+      background:#745332;border-color:#e3b46b}
+    body[data-theme="fantasy"] .objective-tab-select{font-family:Georgia,serif}
+    body[data-theme="fantasy"] .objective-tab-select[aria-selected="true"]{color:#fff0d6}
+    @media(max-width:860px){
+      .objective-tabs .objective-tab-icon{min-height:36px;width:32px;min-width:32px}
+      .backup-controls button{min-height:42px}
+    }
 
     /* Native accessible modal, styled like the active GM console theme.
        Gentle entrance, automatic focus and keyboard Escape support. */
@@ -2196,16 +2212,11 @@
     </section>
     <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Resize objectives panel" aria-orientation="vertical" title="Drag to resize; or use the arrow keys">⋮</div>
     <aside class="sidebar" id="sidebar">
-      <div class="sidebarhead"><h2>OBJECTIVES</h2><button class="primary" id="add">+ New Mission</button></div>
-      <div class="objective-tabs-row"><div id="objectiveTabs" class="objective-tabs" role="tablist" aria-label="Objective groups"></div><button type="button" id="addObjectiveTab" title="New objective tab" aria-label="Add objective tab">＋</button></div>
-      <div class="objective-tab-actions" aria-label="Selected tab controls">
-        <button type="button" id="renameObjectiveTab" title="Rename selected tab">Rename</button>
-        <button type="button" id="moveObjectiveTabLeft" title="Move selected tab left" aria-label="Move tab left">←</button>
-        <button type="button" id="moveObjectiveTabRight" title="Move selected tab right" aria-label="Move tab right">→</button>
-        <button type="button" id="deleteObjectiveTab" class="danger" title="Delete selected tab">Delete Tab</button>
-      </div>
+      <div class="sidebarhead"><h2>OBJECTIVES</h2><button class="primary" id="addObjectiveTab" type="button" title="Create a new objective tab">+ New Tab</button></div>
+      <div class="objective-tabs-row"><div id="objectiveTabs" class="objective-tabs" role="tablist" aria-label="Objective groups"></div></div>
       <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 of 0 objectives completed</div></div>
       <div class="missions" id="missions"></div>
+      <button class="primary new-mission-bottom" id="add" type="button">+ New Mission</button>
       <div class="backup-controls" aria-label="Local data backup and restore">
         <button type="button" id="exportData" title="Download your saved console data as JSON">Export Data</button>
         <button type="button" id="importData" title="Restore a previously exported JSON backup">Import Data</button>
@@ -2304,13 +2315,18 @@
         const root=el('objectiveTabs');
         root.replaceChildren();
         objectiveTabs.forEach(tab=>{
+          const selected=tab.id===activeObjectiveTabId;
+          const wrapper=document.createElement('div');
+          wrapper.className='objective-tab';
+          wrapper.dataset.active=String(selected);
           const button=document.createElement('button');
           button.type='button';
+          button.className='objective-tab-select';
           button.role='tab';
           button.textContent=tab.name;
           button.title=tab.name;
-          button.setAttribute('aria-selected',String(tab.id===activeObjectiveTabId));
-          button.tabIndex=tab.id===activeObjectiveTabId?0:-1;
+          button.setAttribute('aria-selected',String(selected));
+          button.tabIndex=selected?0:-1;
           button.addEventListener('click',()=>{
             if(tab.id===activeObjectiveTabId)return;
             activeObjectiveTabId=tab.id;
@@ -2325,14 +2341,28 @@
             else index=(index+(e.key==='ArrowRight'?1:-1)+objectiveTabs.length)%objectiveTabs.length;
             activeObjectiveTabId=objectiveTabs[index].id;
             syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
-            root.children[index]?.focus();
+            root.children[index]?.querySelector('[role="tab"]')?.focus();
           });
-          root.append(button);
+          wrapper.append(button);
+          if(selected){
+            const actions=document.createElement('div');
+            actions.className='objective-tab-actions';
+            const edit=document.createElement('button');
+            edit.type='button';edit.className='objective-tab-icon';
+            edit.textContent='✎';edit.title='Rename '+tab.name;
+            edit.setAttribute('aria-label','Rename '+tab.name);
+            edit.addEventListener('click',()=>openObjectiveDialog('rename'));
+            const del=document.createElement('button');
+            del.type='button';del.className='objective-tab-icon';
+            del.textContent='×';del.title='Delete '+tab.name;
+            del.setAttribute('aria-label','Delete '+tab.name);
+            del.disabled=objectiveTabs.length<=1;
+            del.addEventListener('click',()=>openObjectiveDialog('delete'));
+            actions.append(edit,del);
+            wrapper.append(actions);
+          }
+          root.append(wrapper);
         });
-        const i=objectiveTabs.findIndex(t=>t.id===activeObjectiveTabId);
-        el('moveObjectiveTabLeft').disabled=i<=0;
-        el('moveObjectiveTabRight').disabled=i>=objectiveTabs.length-1;
-        el('deleteObjectiveTab').disabled=objectiveTabs.length===1;
         el('addObjectiveTab').disabled=objectiveTabs.length>=100;
       }
       const tabDialog=el('objectiveDialog');
@@ -2414,20 +2444,6 @@
       });
       tabDialogName.addEventListener('input',()=>tabDialogName.setCustomValidity(''));
       el('addObjectiveTab').addEventListener('click',()=>openObjectiveDialog('create'));
-      el('renameObjectiveTab').addEventListener('click',()=>openObjectiveDialog('rename'));
-      function moveObjectiveTab(delta){
-        const index=objectiveTabs.findIndex(t=>t.id===activeObjectiveTabId);
-        const destination=index+delta;
-        if(destination<0||destination>=objectiveTabs.length)return;
-        const [tab]=objectiveTabs.splice(index,1);
-        objectiveTabs.splice(destination,0,tab);
-        saveMissions();renderObjectiveTabs();
-      }
-      el('moveObjectiveTabLeft').addEventListener('click',()=>moveObjectiveTab(-1));
-      el('moveObjectiveTabRight').addEventListener('click',()=>moveObjectiveTab(1));
-      el('deleteObjectiveTab').addEventListener('click',()=>{
-        if(objectiveTabs.length>1)openObjectiveDialog('delete');
-      });
       renderObjectiveTabs();
 
       // Mission order is stored in the same array as their contents, so it
