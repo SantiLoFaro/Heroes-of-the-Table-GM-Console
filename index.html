@@ -2642,6 +2642,9 @@
           let changed=false;
           for (const map of catalog.maps) {
             if (!map || !/^[a-zA-Z0-9_-]{11}$/.test(map.id) || typeof map.name!=='string') continue;
+            // Scheduled catalog entries become available automatically once public.
+            // Do not mark future entries as seen: a reload after release can add them.
+            if(map.availableAt && Date.parse(map.availableAt)>Date.now())continue;
             const name=map.name.trim().slice(0,90);
             if (!name) continue;
             // The public catalog classifies both newly imported and previously
