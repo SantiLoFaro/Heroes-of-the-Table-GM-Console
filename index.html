@@ -1999,6 +1999,39 @@
       background:#745332;color:#fff0d6;border-color:#e3b46b}
     @media(max-width:860px){.objective-tab-actions button{min-height:38px}.backup-controls button{min-height:42px}}
 
+    /* Native accessible modal, styled like the active GM console theme.
+       Gentle entrance, automatic focus and keyboard Escape support. */
+    .objective-dialog{width:min(420px,calc(100vw - 32px));max-width:100%;
+      max-height:min(90dvh,650px);margin:auto;padding:0;overflow:visible;
+      border:1px solid var(--accent);border-radius:13px;
+      color:var(--ink);background:linear-gradient(145deg,var(--paper-2),var(--paper));
+      box-shadow:0 20px 70px #000b,0 0 0 1px #ffffff12}
+    .objective-dialog::backdrop{background:rgba(3,8,16,.77);backdrop-filter:blur(4px)}
+    .objective-dialog[open]{animation:objectiveDialogEnter .22s cubic-bezier(.2,.8,.2,1) both}
+    .objective-dialog[open]::backdrop{animation:objectiveBackdropEnter .2s ease-out both}
+    @keyframes objectiveDialogEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes objectiveBackdropEnter{from{opacity:0}to{opacity:1}}
+    .objective-dialog form{padding:24px;display:flex;flex-direction:column;gap:15px}
+    .objective-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .objective-dialog-kicker{display:block;color:var(--accent);font:700 10px/1.4 'Segoe UI',sans-serif;letter-spacing:.15em;margin-bottom:7px}
+    .objective-dialog h3{margin:0;font:650 22px/1.3 var(--hero-font);color:var(--ink)}
+    .objective-dialog-close{flex:none;padding:4px 10px;border:0;background:transparent;font-size:23px;line-height:1;color:var(--muted)}
+    .objective-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    .objective-dialog label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650}
+    .objective-dialog input{width:100%;height:44px;background:var(--field);border:1px solid var(--rim);font-size:15px;color:var(--ink)}
+    .objective-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:3px}
+    .objective-dialog-actions button{min-width:100px;padding:10px 13px}
+    .objective-dialog-actions .primary{border-color:var(--accent);background:var(--accent-hover)}
+    .objective-dialog-actions .danger{background:#71303a;border-color:#cc6871}
+    body[data-theme="fantasy"] .objective-dialog{border-radius:5px;border-color:#be945b;
+      background:linear-gradient(145deg,#392c20,#22180f)}
+    body[data-theme="fantasy"] .objective-dialog h3{font-family:Georgia,serif}
+    body[data-theme="fantasy"] .objective-dialog::backdrop{background:rgba(13,9,6,.78)}
+    @media(prefers-reduced-motion:reduce){
+      .objective-dialog[open],.objective-dialog[open]::backdrop{animation:none}
+    }
+    @media(max-width:440px){.objective-dialog form{padding:19px}.objective-dialog-actions button{min-width:0;flex:1}}
+
     /* Letter Tokens use the normal 48-unit marker size, no border, and just
        enough shadow to stay distinct from bright or intricate battle maps. */
     .letter-token-disc{filter:drop-shadow(0 1px 2px rgba(0,0,0,.52))}
@@ -2181,6 +2214,24 @@
     </aside>
   </main>
 
+  <dialog id="objectiveDialog" class="objective-dialog" aria-labelledby="objectiveDialogTitle" aria-describedby="objectiveDialogDescription">
+    <form id="objectiveDialogForm">
+      <div class="objective-dialog-heading">
+        <div><span class="objective-dialog-kicker">OBJECTIVES / ORGANIZE</span>
+          <h3 id="objectiveDialogTitle">New objective tab</h3></div>
+        <button type="button" class="objective-dialog-close" id="objectiveDialogClose" aria-label="Close dialog">×</button>
+      </div>
+      <p id="objectiveDialogDescription">Organize your quests into a separate group.</p>
+      <label id="objectiveDialogInputLabel" for="objectiveDialogName">TAB NAME
+        <input id="objectiveDialogName" name="tabName" type="text" maxlength="65" autocomplete="off" required placeholder="e.g. Main Quest">
+      </label>
+      <div class="objective-dialog-actions">
+        <button type="button" id="objectiveDialogCancel">Cancel</button>
+        <button type="submit" class="primary" id="objectiveDialogSubmit">Create Tab</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     (() => {
       'use strict';
@@ -2284,22 +2335,86 @@
         el('deleteObjectiveTab').disabled=objectiveTabs.length===1;
         el('addObjectiveTab').disabled=objectiveTabs.length>=100;
       }
-      el('addObjectiveTab').addEventListener('click',()=>{
-        if(objectiveTabs.length>=100)return;
-        const name=prompt('Name for the new objective tab:', 'New Quest');
-        if(name===null)return;
-        const tab={id:newId(),name:name.trim().slice(0,65)||'New Quest',missions:[]};
-        objectiveTabs.push(tab);
-        activeObjectiveTabId=tab.id;
-        syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
-      });
-      el('renameObjectiveTab').addEventListener('click',()=>{
+      const tabDialog=el('objectiveDialog');
+      const tabDialogForm=el('objectiveDialogForm');
+      const tabDialogName=el('objectiveDialogName');
+      const tabDialogTitle=el('objectiveDialogTitle');
+      const tabDialogDescription=el('objectiveDialogDescription');
+      const tabDialogInputLabel=el('objectiveDialogInputLabel');
+      const tabDialogSubmit=el('objectiveDialogSubmit');
+      let tabDialogAction='create',tabDialogTabId='',tabDialogReturnFocus=null;
+      function openObjectiveDialog(action){
+        if(tabDialog.open)return;
         const tab=activeObjectiveTab();
-        const value=prompt('Rename objective tab:',tab.name);
-        if(value===null)return;
-        tab.name=value.trim().slice(0,65)||tab.name;
-        saveMissions();renderObjectiveTabs();
+        tabDialogAction=action;
+        tabDialogTabId=tab.id;
+        tabDialogReturnFocus=document.activeElement;
+        tabDialogTitle.textContent=action==='create'?'New objective tab':
+          action==='rename'?'Rename objective tab':'Delete objective tab';
+        tabDialogDescription.textContent=action==='create'
+          ?'Create a dedicated space for your quests, encounters or sessions.'
+          :action==='rename'
+            ?'Choose a new name. All objectives in this tab will be preserved.'
+            :'Delete "'+tab.name+'" and its '+tab.missions.length+
+              ' objectives? This cannot be undone. Export your data first if needed.';
+        const deleting=action==='delete';
+        tabDialogInputLabel.hidden=deleting;
+        tabDialogName.required=!deleting;
+        tabDialogName.value=action==='create'?'':tab.name;
+        tabDialogName.placeholder=action==='create'?'e.g. Side Quests':'Tab name';
+        tabDialogSubmit.textContent=action==='create'?'Create Tab':
+          action==='rename'?'Save Changes':'Delete Tab';
+        tabDialogSubmit.classList.toggle('danger',deleting);
+        tabDialogSubmit.classList.toggle('primary',!deleting);
+        tabDialog.showModal();
+        if(!deleting){tabDialogName.focus();if(action==='rename')tabDialogName.select();}
+        else tabDialogSubmit.focus();
+      }
+      function closeObjectiveDialog(){if(tabDialog.open)tabDialog.close();}
+      el('objectiveDialogCancel').addEventListener('click',closeObjectiveDialog);
+      el('objectiveDialogClose').addEventListener('click',closeObjectiveDialog);
+      tabDialog.addEventListener('click',e=>{
+        // Clicking the dim backdrop dismisses, not the dialog content.
+        if(e.target!==tabDialog)return;
+        const bounds=tabDialog.getBoundingClientRect();
+        if(e.clientX<bounds.left||e.clientX>bounds.right||
+           e.clientY<bounds.top||e.clientY>bounds.bottom)closeObjectiveDialog();
       });
+      tabDialog.addEventListener('close',()=>{
+        if(tabDialogReturnFocus?.isConnected)tabDialogReturnFocus.focus({preventScroll:true});
+        tabDialogReturnFocus=null;
+      });
+      tabDialogForm.addEventListener('submit',e=>{
+        e.preventDefault();
+        const name=tabDialogName.value.trim().slice(0,65);
+        if(tabDialogAction!=='delete'&&!name){
+          tabDialogName.setCustomValidity('Enter a tab name.');
+          tabDialogName.reportValidity();
+          return;
+        }
+        if(tabDialogAction==='create'){
+          if(objectiveTabs.length>=100){closeObjectiveDialog();return;}
+          const tab={id:newId(),name,missions:[]};
+          objectiveTabs.push(tab);
+          activeObjectiveTabId=tab.id;
+          syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+        }else if(tabDialogAction==='rename'){
+          const tab=objectiveTabs.find(t=>t.id===tabDialogTabId);
+          if(tab){tab.name=name;saveMissions();renderObjectiveTabs();}
+        }else if(tabDialogAction==='delete'){
+          if(objectiveTabs.length<=1){closeObjectiveDialog();return;}
+          const index=objectiveTabs.findIndex(t=>t.id===tabDialogTabId);
+          if(index>=0){
+            objectiveTabs.splice(index,1);
+            activeObjectiveTabId=objectiveTabs[Math.min(index,objectiveTabs.length-1)].id;
+            syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+          }
+        }
+        closeObjectiveDialog();
+      });
+      tabDialogName.addEventListener('input',()=>tabDialogName.setCustomValidity(''));
+      el('addObjectiveTab').addEventListener('click',()=>openObjectiveDialog('create'));
+      el('renameObjectiveTab').addEventListener('click',()=>openObjectiveDialog('rename'));
       function moveObjectiveTab(delta){
         const index=objectiveTabs.findIndex(t=>t.id===activeObjectiveTabId);
         const destination=index+delta;
@@ -2311,13 +2426,7 @@
       el('moveObjectiveTabLeft').addEventListener('click',()=>moveObjectiveTab(-1));
       el('moveObjectiveTabRight').addEventListener('click',()=>moveObjectiveTab(1));
       el('deleteObjectiveTab').addEventListener('click',()=>{
-        if(objectiveTabs.length<=1)return;
-        const tab=activeObjectiveTab();
-        if(!confirm('Delete the tab "'+tab.name+'" and all '+tab.missions.length+' objectives inside?'))return;
-        const index=objectiveTabs.findIndex(t=>t.id===tab.id);
-        objectiveTabs.splice(index,1);
-        activeObjectiveTabId=objectiveTabs[Math.min(index,objectiveTabs.length-1)].id;
-        syncObjectiveTab();saveMissions();renderObjectiveTabs();renderMissions();
+        if(objectiveTabs.length>1)openObjectiveDialog('delete');
       });
       renderObjectiveTabs();
 
