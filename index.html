@@ -2105,6 +2105,43 @@
     @media(max-width:1100px){.header-map-title{font-size:10px;letter-spacing:.03em}body[data-theme="fantasy"] .header-map-title{font-size:13px}}
     @media(max-width:860px){.header-map-title{order:3;flex:1 0 100%;font-size:11px}}
 
+
+    /* Frame lighting and independent objective list */
+    body{--guide:#8ce0ff;--thumb:#5084a3;--rail:#102333}
+    body[data-theme="fantasy"]{--guide:#ffda99;--thumb:#b68b53;--rail:#302216}
+    #player>.perimeter-track{overflow:hidden}
+    #player>.perimeter-track .perimeter-edge{animation-delay:-2s}
+    #sidebar{position:relative;align-self:start;height:max(510px,calc(100dvh - var(--console-header-height,70px)))}
+    #sidebar::before{content:"";position:absolute;z-index:3;top:0;left:0;width:2px;height:24%;pointer-events:none;
+      background:linear-gradient(transparent,var(--guide),transparent);filter:drop-shadow(0 0 4px var(--guide));
+      animation:objectiveSweep 6s linear infinite}
+    @keyframes objectiveSweep{from{transform:translateY(-100%)}to{transform:translateY(420%)}}
+    @media(prefers-reduced-motion:reduce){#sidebar::before{display:none}}
+    #sidebar>#missions{flex:1 1 0;min-height:0;overflow:auto!important;padding:5px 7px 5px 1px;
+      scrollbar-width:thin;scrollbar-color:var(--thumb) var(--rail)}
+    #missions::-webkit-scrollbar{width:7px}
+    #missions::-webkit-scrollbar-track{background:var(--rail)}
+    #missions::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:8px}
+    #missions>.mission{flex:none}
+    .mission::after{content:none!important;display:none!important}
+    #missions .mission-dragging{opacity:.26;outline:1px dashed var(--guide)}
+    .mission-preview,.placement-line{position:fixed;pointer-events:none;z-index:5000;left:0;top:0}
+    .mission.mission-preview{position:fixed;opacity:.86;margin:0;transition:none!important;filter:drop-shadow(0 6px 9px #0008)}
+    .placement-line{height:3px;border-radius:4px;background:var(--guide);box-shadow:0 0 7px var(--guide);z-index:5001}
+    .placement-line::before,.placement-line::after{content:"";position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;background:inherit}
+    .placement-line::after{right:0}
+    @media(max-width:1250px){
+      .header-actions{gap:6px}
+      .header-actions .favorite-label{display:none}
+      .header-actions #theme{min-width:0;width:110px}
+      .header-actions button{padding-inline:8px}
+    }
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      #sidebar{height:max(530px,85dvh)}
+      .header-actions{grid-template-columns:1fr 1.28fr 1fr;gap:4px}
+      .header-actions button,.header-actions #sidebarToggle{padding-inline:2px;white-space:normal;line-height:1.15}
+      .video-inputs #load{grid-column:1/-1}
+    }
   </style>
 </head>
 <body>
@@ -2118,12 +2155,19 @@
         <option value="fantasy">Fantasy</option>
       </select>
       <button id="sidebarToggle" title="Toggle objectives panel" aria-expanded="true">Hide Objectives</button>
+      <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
     </div>
   </header>
   <main class="layout">
     <section class="video-area">
       
       <div class="player" id="player">
+        <div class="perimeter-track" aria-hidden="true">
+          <span class="perimeter-edge perimeter-edge--top"></span>
+          <span class="perimeter-edge perimeter-edge--right"></span>
+          <span class="perimeter-edge perimeter-edge--bottom"></span>
+          <span class="perimeter-edge perimeter-edge--left"></span>
+        </div>
         <div class="stage" id="stage">
           <div class="placeholder" id="placeholder" role="button" tabindex="0"
                aria-label="Choose a YouTube battlemap link" title="Click to enter a YouTube link">
@@ -2165,7 +2209,7 @@
           <div class="video-inputs">
             <input id="url" type="url" placeholder="Paste YouTube link…" aria-label="YouTube video link" autocomplete="off" spellcheck="false">
             <button type="button" class="primary" id="load" title="Load the selected YouTube battlemap">Load Map</button>
-            <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
+
           </div>
           <div class="local-load-row">
             <button type="button" id="loadLocal" title="Choose a video or image from this device">Load File</button>
@@ -2214,12 +2258,12 @@
           </div>
         </div>
         <span class="tool-separator" aria-hidden="true"></span>
-        <button type="button" class="marker-btn" data-marker="star" title="Place a solid star marker" aria-label="Star marker" aria-pressed="false">★</button>
-        <button type="button" class="marker-btn" data-marker="cross" title="Place a solid X marker" aria-label="X marker" aria-pressed="false">✕</button>
+        <button type="button" class="marker-btn" data-marker="letter" title="Letter Tokens: place A, B, C…; drag to resize or move" aria-label="Letter Tokens" aria-pressed="false">Ⓐ</button>
         <button type="button" class="marker-btn" data-marker="circle" title="Place a solid circle marker" aria-label="Circle marker" aria-pressed="false">●</button>
         <button type="button" class="marker-btn" data-marker="square" title="Place a solid square marker" aria-label="Square marker" aria-pressed="false">■</button>
+        <button type="button" class="marker-btn" data-marker="cross" title="Place a solid X marker" aria-label="X marker" aria-pressed="false">✕</button>
         <button type="button" class="marker-btn" data-marker="triangle" title="Place a solid triangle marker" aria-label="Triangle marker" aria-pressed="false">▲</button>
-        <button type="button" class="marker-btn" data-marker="letter" title="Letter Tokens: place A, B, C…; drag to resize or move" aria-label="Letter Tokens" aria-pressed="false">Ⓐ</button>
+        <button type="button" class="marker-btn" data-marker="star" title="Place a solid star marker" aria-label="Star marker" aria-pressed="false">★</button>
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="tool-btn" data-tool="erase" title="Erase a stroke or marker from the map" aria-label="Eraser" aria-pressed="false">⌫ Erase</button>
         <button id="clear" type="button" class="danger" title="Remove all drawings and markers from this map">Clear Map</button>
@@ -2234,7 +2278,7 @@
       <div class="sidebarhead"><h2>OBJECTIVES</h2><button class="primary" id="addObjectiveTab" type="button" title="Create a new objective tab">+ New Tab</button></div>
       <div class="objective-tabs-row"><div id="objectiveTabs" class="objective-tabs" role="tablist" aria-label="Objective groups"></div></div>
       <div><div class="progress"><div id="bar"></div></div><div class="stat" id="stat">0 of 0 objectives completed</div></div>
-      <div class="missions" id="missions"></div>
+      <div class="missions" id="missions" tabindex="0" role="region" aria-label="Objectives"></div>
       <button class="primary new-mission-bottom" id="add" type="button">+ New Mission</button>
       <div class="backup-controls" aria-label="Local data backup and restore">
         <button type="button" id="exportData" title="Download your saved console data as JSON">Export Data</button>
@@ -2497,50 +2541,80 @@
         const pointerId = event.pointerId;
         const root = el('missions');
         const startY = event.clientY;
-        let dragging = false, before = null;
-        const clearDrop = () => root.querySelectorAll('.mission').forEach(node => {
-          node.classList.remove('mission-drop-before','mission-drop-after');
-        });
-        try { grip.setPointerCapture(pointerId); } catch (_) {}
-
-        const move = e => {
-          if (e.pointerId !== pointerId) return;
-          if (!dragging && Math.abs(e.clientY - startY) < 6) return;
-          dragging = true;
-          e.preventDefault();
-          card.classList.add('mission-dragging');
-
-          // Scroll the containing list on desktop or the page on mobile.
-          const edge = 54, speed = 16;
-          if (root.scrollHeight > root.clientHeight + 3) {
-            const rect = root.getBoundingClientRect();
-            if (e.clientY < rect.top + edge) root.scrollTop -= speed;
-            else if (e.clientY > rect.bottom - edge) root.scrollTop += speed;
-          } else if (window.innerHeight) {
-            if (e.clientY < edge) window.scrollBy(0, -speed);
-            else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, speed);
-          }
-
-          const remaining = Array.from(root.children).filter(node => node !== card);
-          before = remaining.find(node => e.clientY <
-            node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2) || null;
-          clearDrop();
-          if (before) before.classList.add('mission-drop-before');
-          else remaining[remaining.length - 1]?.classList.add('mission-drop-after');
+        if (!event.isPrimary || root.children.length < 2) return;
+        const origin = card.getBoundingClientRect();
+        const remaining = Array.from(root.children).filter(node => node !== card);
+        let x=event.clientX, y=startY, preview, line, frame, before;
+        const place = () => {
+          const box=root.getBoundingClientRect();
+          preview.style.transform='translate('+ (origin.left+x-event.clientX+10)+'px,'+(origin.top+y-startY+6)+'px)';
+          before=remaining.find(node=>{
+            const r=node.getBoundingClientRect();
+            return y < r.top+r.height/2;
+          }) || null;
+          const target=(before || remaining[remaining.length-1]).getBoundingClientRect();
+          const anchor=before ? target.top-5 : target.bottom+5;
+          line.style.width=(target.width-8)+'px';
+          line.style.left=(target.left+4)+'px';
+          line.style.top=(Math.max(box.top+4,Math.min(box.bottom-4,anchor))-1.5)+'px';
         };
+        const tick = () => {
+          if (!card.isConnected) return finish();
+          const box=root.getBoundingClientRect();
+          const top=Math.max(0,box.top), bottom=Math.min(innerHeight,box.bottom);
+          const edge=Math.min(46,(bottom-top)/4);
+          const delta=y<top+edge ? y-top-edge : y>bottom-edge ? y-bottom+edge : 0;
+          const speed=Math.sign(delta)*Math.min(12,Math.ceil(Math.abs(delta)/4));
+          if (speed) {
+            if ((speed<0 && box.top<0) || (speed>0 && box.bottom>innerHeight)) window.scrollBy(0,speed);
+            else root.scrollTop+=speed;
+          }
+          place();
+          frame=requestAnimationFrame(tick);
+        };
+        const move = e => {
+          if (e.pointerId!==pointerId) return;
+          x=e.clientX; y=e.clientY;
+          if (preview || Math.abs(y-startY)<6) return;
+          preview=card.cloneNode(true);
+          preview.classList.add('mission-preview');
+          preview.inert=true;
+          preview.removeAttribute('data-mission-id');
+          preview.style.width=origin.width+'px';
+          preview.querySelector('select').value=card.querySelector('select').value;
+          line=document.createElement('div');
+          line.className='placement-line';
+          document.body.append(preview,line);
+          card.classList.add('mission-dragging');
+          tick();
+        };
+        const cancel = e => { if (e.key==='Escape') finish(); };
         const finish = e => {
-          if (e.pointerId !== pointerId) return;
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerup', finish);
-          window.removeEventListener('pointercancel', finish);
-          card.classList.remove('mission-dragging');
-          clearDrop();
-          try { if (grip.hasPointerCapture(pointerId)) grip.releasePointerCapture(pointerId); } catch (_) {}
-          if (dragging && e.type === 'pointerup') {
-            root.insertBefore(card, before);
+          if (e && e.pointerId!==pointerId) return;
+          cancelAnimationFrame(frame);
+          window.removeEventListener('pointermove',move);
+          window.removeEventListener('pointerup',finish);
+          window.removeEventListener('pointercancel',finish);
+          window.removeEventListener('keydown',cancel);
+          window.removeEventListener('blur',finishBlur);
+          grip.removeEventListener('lostpointercapture',finish);
+          if (grip.hasPointerCapture(pointerId)) grip.releasePointerCapture(pointerId);
+          if (!preview) return;
+          if (e?.type==='pointerup' && card.isConnected) {
+            y=e.clientY;
+            place();
+            root.insertBefore(card,before);
             persistMissionOrder();
           }
+          card.classList.remove('mission-dragging');
+          preview.remove();
+          line.remove();
         };
+        const finishBlur=()=>finish();
+        try { grip.setPointerCapture(pointerId); } catch (_) {}
+        grip.addEventListener('lostpointercapture',finish);
+        window.addEventListener('blur',finishBlur);
+        window.addEventListener('keydown',cancel);
         window.addEventListener('pointermove', move, {passive:false});
         window.addEventListener('pointerup', finish);
         window.addEventListener('pointercancel', finish);
