@@ -2080,11 +2080,37 @@
       body[data-theme="fantasy"] .brand-title strong{font-size:14px}
     }
 
+  
+    /* Fit the desktop console to the actual viewport, including the header. */
+    .header-map-title{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;
+      flex:1;color:var(--accent);font:700 11px var(--hero-font);letter-spacing:.12em;text-align:center}
+    body[data-theme="fantasy"] .header-map-title{color:#e5c58a;font:550 16px Georgia,serif;letter-spacing:.02em}
+    .mission[data-status="disponibile"]{background:#26313b!important;border-color:#53616d!important;border-left-color:#8795a1!important}
+    .mission[data-status="disponibile"]::after{background:#8795a1;border-color:#b0bdc7}
+    body[data-theme="fantasy"] .mission[data-status="disponibile"]{background:linear-gradient(140deg,#54412e,#35271b)!important;border-color:#92714d!important;border-left-color:#b99a6e!important}
+    .mission[data-status="in-corso"],body[data-theme="fantasy"] .mission[data-status="in-corso"]{
+      background:linear-gradient(140deg,#203e5c,#192b40)!important;border-color:#478DDB!important;border-left-color:#76baff!important}
+    .mission[data-status="in-corso"]::after,body[data-theme="fantasy"] .mission[data-status="in-corso"]::after{
+      background:#478DDB;border-color:#a6d4ff}
+    @media(min-width:861px) and (min-height:561px){
+      body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+      body>header{flex:0 0 auto;flex-wrap:nowrap}
+      body>.layout{flex:1 1 0;height:auto!important;min-height:0!important;overflow:hidden}
+      .video-area{container-type:size;min-height:0;overflow:auto;align-items:stretch}
+      .video-area .player{flex:0 0 auto;align-self:center;width:min(100%,calc((100cqh - var(--map-controls-height, 220px)) * 16 / 9));max-width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+      .video-area>.controls,.video-area>.draw-top,.video-area>.tools-reveal{flex:none}
+      .sidebar .missions{flex:1 1 auto;min-height:0;overflow:auto}
+      .sidebar>.backup-controls{flex:none}
+    }
+    @media(max-width:1100px){.header-map-title{font-size:10px;letter-spacing:.03em}body[data-theme="fantasy"] .header-map-title{font-size:13px}}
+    @media(max-width:860px){.header-map-title{order:3;flex:1 0 100%;font-size:11px}}
+
   </style>
 </head>
 <body>
   <header>
     <div class="brand-title"><strong>HEROES OF THE TABLE <span class="brand-accent">/ <span id="headerMode">TACTICAL CONSOLE</span></span></strong></div>
+    <div class="header-map-title"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span><span id="mapSubheading" hidden>FIELD VIEW • 16:9</span></div>
     <div class="header-actions">
       <label class="favorite-label" for="theme">THEME</label>
       <select id="theme" aria-label="Visual theme">
@@ -2096,14 +2122,7 @@
   </header>
   <main class="layout">
     <section class="video-area">
-      <div class="map-headline"><svg class="fantasy-atlas-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<defs><linearGradient id="fantasyPaperV2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76512d"/><stop offset=".48" stop-color="#503723"/><stop offset="1" stop-color="#30231a"/></linearGradient><pattern id="fantasyFibresV2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 16L40 22M0 37L40 33" stroke="#d1a26d" stroke-width=".65" opacity=".27"/></pattern></defs>
-<rect width="900" height="190" fill="url(#fantasyPaperV2)"/><rect width="900" height="190" fill="url(#fantasyFibresV2)"/>
-<g stroke="#f1d29a" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"><path d="M-30 20C56 1 98 57 74 89S67 134 125 165 186 175 206 205M-13 9C67-2 117 44 95 86S84 129 145 159 200 171 226 197M-37 34C41 14 82 66 54 100S52 145 105 177"/><path d="M360-20C408 29 468 5 485 51S543 102 571 84 638 105 662 128M378-15C425 45 483 23 500 66S553 124 584 106 648 126 671 153"/></g>
-<g stroke="#f4d59f" stroke-width="2.8" opacity=".88" stroke-linejoin="round" fill="none"><path d="M248 130l16-34 16 34m-9 5 17-38 19 38m-73 4 15-30 18 30M393 156l15-30 16 30m-7 4 16-34 17 34M563 52l16-32 19 32m-10 5 16-37 19 37"/><path d="M328 75l9-21 11 21m-5 3 12-24 13 24"/></g>
-<g stroke="#edc58e" opacity=".77" stroke-width="1.5"><path d="M127 115c42-22 60 17 92-4s43-10 66-2m-166 15c42-22 60 17 92-4s43-10 66-2"/><path d="M472 168c44-21 64 16 94-8s66-13 87 4"/></g>
-<g transform="translate(785 91)" stroke="#ffdda5" fill="none" stroke-width="2.8" opacity=".98"><circle r="65"/><circle r="48"/><path d="M0-76V76M-76 0H76M-34-34L34 34M34-34L-34 34"/><path d="M0-57L10-10 0 0-10-10Z" fill="#edc68d"/><path d="M57 0L10 10 0 0 10-10Z"/><path d="M0 57L-10 10 0 0 10 10Z"/><path d="M-57 0L-10-10 0 0-10 10Z"/><circle r="8"/></g>
-<path d="M10 10H890V180H10Z" stroke="#e0b475" fill="none" opacity=".72" stroke-width="1.5"/></svg><div class="map-heading"><span class="map-signal" aria-hidden="true"></span><span id="mapHeading">TACTICAL MAP / DISPLAY</span></div><span class="map-subheading" id="mapSubheading">FIELD VIEW • 16:9</span></div>
+      
       <div class="player" id="player">
         <div class="stage" id="stage">
           <div class="placeholder" id="placeholder" role="button" tabindex="0"
@@ -3567,6 +3586,21 @@
       updateUndo();
       setTool('video');
     })();
+  
+      // Measure the real height of controls, including wrapped rows and tools.
+      const fitArea=document.querySelector('.video-area');
+      const fitControls=Array.from(fitArea.children).filter(x=>x.id!=='player');
+      function fitMapToViewport(){
+        const gap=parseFloat(getComputedStyle(fitArea).rowGap)||0;
+        const visible=fitControls.filter(x=>getComputedStyle(x).display!=='none');
+        const occupied=visible.reduce((sum,x)=>sum+x.getBoundingClientRect().height,0)+gap*visible.length+12;
+        fitArea.style.setProperty('--map-controls-height',Math.ceil(occupied)+'px');
+      }
+      const fitObserver=new ResizeObserver(fitMapToViewport);
+      fitControls.forEach(x=>fitObserver.observe(x));
+      fitObserver.observe(fitArea);
+      fitMapToViewport();
+
   </script>
 </body>
 </html>
