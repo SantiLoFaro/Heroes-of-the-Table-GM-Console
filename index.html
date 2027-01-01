@@ -2093,13 +2093,13 @@
     .mission[data-status="in-corso"]::after,body[data-theme="fantasy"] .mission[data-status="in-corso"]::after{
       background:#478DDB;border-color:#a6d4ff}
     @media(min-width:861px) and (min-height:561px){
-      body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-      body>header{flex:0 0 auto;flex-wrap:nowrap}
-      body>.layout{flex:1 1 0;height:auto!important;min-height:0!important;overflow:hidden}
-      .video-area{container-type:size;min-height:0;overflow:auto;align-items:stretch}
-      .video-area .player{flex:0 0 auto;align-self:center;width:min(100%,calc((100cqh - var(--map-controls-height, 220px)) * 16 / 9));max-width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+      body{height:auto;overflow-y:auto}
+      body>header{flex-wrap:nowrap}
+      body>.layout{height:auto!important;min-height:calc(100dvh - var(--console-header-height,70px))!important;overflow:visible}
+      .video-area{min-height:0;overflow:visible;align-items:stretch}
+      .video-area .player{flex:0 0 auto;align-self:center;width:min(100%,calc(max(0px,100dvh - var(--console-header-height,70px) - 30px) * 16 / 9));max-width:100%;height:auto;min-height:0;aspect-ratio:16/9}
       .video-area>.controls,.video-area>.draw-top,.video-area>.tools-reveal{flex:none}
-      .sidebar .missions{flex:1 1 auto;min-height:0;overflow:auto}
+      .sidebar .missions{flex:0 1 auto;min-height:0;overflow:visible}
       .sidebar>.backup-controls{flex:none}
     }
     @media(max-width:1100px){.header-map-title{font-size:10px;letter-spacing:.03em}body[data-theme="fantasy"] .header-map-title{font-size:13px}}
@@ -3587,20 +3587,14 @@
       setTool('video');
     })();
   
-      // Measure the real height of controls, including wrapped rows and tools.
-      const fitArea=document.querySelector('.video-area');
-      const fitControls=Array.from(fitArea.children).filter(x=>x.id!=='player');
-      function fitMapToViewport(){
-        const gap=parseFloat(getComputedStyle(fitArea).rowGap)||0;
-        const visible=fitControls.filter(x=>getComputedStyle(x).display!=='none');
-        const occupied=visible.reduce((sum,x)=>sum+x.getBoundingClientRect().height,0)+gap*visible.length+12;
-        fitArea.style.setProperty('--map-controls-height',Math.ceil(occupied)+'px');
+      // Fit the map frame only; controls remain below it in normal document flow.
+      const consoleHeader=document.querySelector('body>header');
+      function updateConsoleHeaderHeight(){
+        document.documentElement.style.setProperty('--console-header-height',Math.ceil(consoleHeader.getBoundingClientRect().height)+'px');
       }
-      const fitObserver=new ResizeObserver(fitMapToViewport);
-      fitControls.forEach(x=>fitObserver.observe(x));
-      fitObserver.observe(fitArea);
-      fitMapToViewport();
-
+      const consoleHeaderObserver=new ResizeObserver(updateConsoleHeaderHeight);
+      consoleHeaderObserver.observe(consoleHeader);
+      updateConsoleHeaderHeight();
   </script>
 </body>
 </html>
