@@ -2170,7 +2170,12 @@
     #guideTopics p:last-child{padding-bottom:17px}
     #guideTopics strong{color:var(--guide);font-weight:600}
     body[data-theme="fantasy"] #guideTopics summary{font-family:Georgia,serif;font-size:16px}
-  </style>
+  .new-map-badge{font-size:9px;font-weight:800;letter-spacing:.04em;color:#9be0ff;border:1px solid #65bde6;border-radius:4px;padding:2px 4px;white-space:nowrap}
+    .new-map-badge[hidden]{display:none!important}
+    .new-map-option{font-weight:700;color:#75d0ff}
+    body[data-theme="fantasy"] .new-map-badge{color:#f3cf92;border-color:#be945b}
+    body[data-theme="fantasy"] .new-map-option{color:#eac18a}
+    </style>
 </head>
 <body>
   <header>
@@ -2224,8 +2229,8 @@
         <section class="video-card favorites-card" aria-label="Saved battlemap videos">
           <div class="card-label">SAVED MAPS <span class="saved-map-category" id="savedMapCategory">/ MODERN</span></div>
           <div class="map-group-tabs" role="group" aria-label="Choose Modern or Fantasy maps">
-            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true" title="Modern, Cyberpunk, Sci-Fi, Interior, Exterior and Scrolling maps"><span class="map-tab-name">MODERN</span><span id="modernMapCount" class="map-group-count">0</span></button>
-            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false" title="Fantasy battle maps"><span class="map-tab-name">FANTASY</span><span id="fantasyMapCount" class="map-group-count">0</span></button>
+            <button type="button" class="map-group-btn" data-map-group="modern" aria-pressed="true" title="Modern, Cyberpunk, Sci-Fi, Interior, Exterior and Scrolling maps"><span class="map-tab-name">MODERN</span><span id="modernMapCount" class="map-group-count">0</span><span id="modernNewMapCount" class="new-map-badge" hidden></span></button>
+            <button type="button" class="map-group-btn" data-map-group="fantasy" aria-pressed="false" title="Fantasy battle maps"><span class="map-tab-name">FANTASY</span><span id="fantasyMapCount" class="map-group-count">0</span><span id="fantasyNewMapCount" class="new-map-badge" hidden></span></button>
           </div>
           <div class="favorites-row">
             <select id="favorites" aria-label="Choose a saved battlemap" title="Load a saved battlemap"><option value="">Select a saved map…</option></select>
@@ -2934,6 +2939,10 @@
       } catch(_){}
       const persistFavorites=()=>safeStore(FAVORITES_KEY,JSON.stringify(favorites));
       const catalogGroupById=new Map();
+      const NEW_MAPS_KEY='nova_frame_catalog_unopened_v1';
+      let unopenedMaps=new Set();
+      try {const ids=JSON.parse(safeLoad(NEW_MAPS_KEY,'[]'));if(Array.isArray(ids))unopenedMaps=new Set(ids.filter(id=>typeof id==='string'));}catch(_){}
+      const persistUnopened=()=>safeStore(NEW_MAPS_KEY,JSON.stringify([...unopenedMaps]));
       let activeMapGroup=safeLoad(MAP_GROUP_KEY,document.body.dataset.theme==='fantasy'?'fantasy':'modern')==='fantasy'?'fantasy':'modern';
       const catalogGroup=map => map.group==='fantasy'||(map.group!=='modern'&&map.category==='Fantasy')?'fantasy':'modern';
       const favoriteGroup=fav => catalogGroupById.get(fav.id)||(fav.group==='fantasy'?'fantasy':'modern');
@@ -2958,6 +2967,7 @@
           const previous=JSON.parse(safeLoad(CATALOG_SEEN_KEY,'[]'));
           const seen=new Set(Array.isArray(previous)?previous.filter(x=>typeof x==='string'):[]);
           const existing=new Set(favorites.map(x=>x.id));
+          const established=seen.size>0;
           let changed=false;
           for (const map of catalog.maps) {
             if (!map || !/^[a-zA-Z0-9_-]{11}$/.test(map.id) || typeof map.name!=='string') continue;
@@ -2974,6 +2984,7 @@
             // Do not change user-edited names and never insert duplicates.
             if (!existing.has(map.id)) {
               favorites.push({id:map.id,name,group});
+              if(established)unopenedMaps.add(map.id);
               existing.add(map.id);
             }
             seen.add(map.id);
@@ -2982,6 +2993,7 @@
           if (changed) {
             persistFavorites();
             safeStore(CATALOG_SEEN_KEY,JSON.stringify([...seen]));
+            persistUnopened();
           }
           renderFavorites(el('favorites').value);
         } catch (_) {
@@ -3000,13 +3012,21 @@
         list.append(placeholder);
         for (const fav of displayed) {
           const option=document.createElement('option');
-          option.value=fav.id;option.textContent=fav.name;
+          option.value=fav.id;option.textContent=(unopenedMaps.has(fav.id)?'NEW · ':'')+fav.name;
+          if(unopenedMaps.has(fav.id))option.className='new-map-option';
           list.append(option);
         }
         const totals={modern:0,fantasy:0};
         for (const fav of favorites) totals[favoriteGroup(fav)]++;
         el('modernMapCount').textContent=String(totals.modern);
         el('fantasyMapCount').textContent=String(totals.fantasy);
+        const fresh={modern:0,fantasy:0};
+        for(const fav of favorites)if(unopenedMaps.has(fav.id))fresh[favoriteGroup(fav)]++;
+        for(const group of ['modern','fantasy']){
+          const badge=el(group+'NewMapCount');
+          badge.textContent=fresh[group]+' NEW';
+          badge.hidden=!fresh[group];
+        }
         el('savedMapCategory').textContent=activeMapGroup==='fantasy' ? '/ FANTASY' : '/ MODERN';
         document.querySelectorAll('.map-group-btn').forEach(b=>{
           b.setAttribute('aria-pressed',String(b.dataset.mapGroup===activeMapGroup));
@@ -3042,6 +3062,7 @@
         const id=el('favorites').value;
         if (!id)return;
         favorites=favorites.filter(x=>x.id!==id);
+        if(unopenedMaps.delete(id))persistUnopened();
         persistFavorites();renderFavorites();
       });
 
@@ -3189,6 +3210,7 @@
         try { localStorage.setItem(VIDEO_KEY, el('url').value.trim()); } catch (_) {}
         clearStageMedia();
         currentVideoId = id;
+        if(unopenedMaps.delete(id))persistUnopened();
         el('saveFavorite').disabled=false;
         el('placeholder')?.remove();
         const f=document.createElement('iframe');
