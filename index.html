@@ -2050,6 +2050,7 @@
 
     /* Letter Tokens use the normal 48-unit marker size, no border, and just
        enough shadow to stay distinct from bright or intricate battle maps. */
+    .number-icon{display:inline-grid;place-items:center;vertical-align:middle;width:18px;height:18px;border:1.6px solid currentColor;border-radius:2px;font:700 13px/1 Arial,sans-serif}
     .letter-token-disc{filter:drop-shadow(0 1px 2px rgba(0,0,0,.52))}
     .letter-token-text{pointer-events:none;user-select:none}
 
@@ -2293,6 +2294,7 @@
         </div>
         <span class="tool-separator" aria-hidden="true"></span>
         <button type="button" class="marker-btn" data-marker="letter" title="Letter Tokens: place A, B, C…; drag to resize or move" aria-label="Letter Tokens" aria-pressed="false">Ⓐ</button>
+        <button type="button" class="marker-btn" data-marker="number" title="Number Tokens: place 1, 2, 3…; drag to resize or move" aria-label="Number Tokens" aria-pressed="false"><span class="number-icon" aria-hidden="true">1</span></button>
         <button type="button" class="marker-btn" data-marker="circle" title="Place a solid circle marker" aria-label="Circle marker" aria-pressed="false">●</button>
         <button type="button" class="marker-btn" data-marker="square" title="Place a solid square marker" aria-label="Square marker" aria-pressed="false">■</button>
         <button type="button" class="marker-btn" data-marker="cross" title="Place a solid X marker" aria-label="X marker" aria-pressed="false">✕</button>
@@ -2345,9 +2347,9 @@
       </details>
       <details name="guide">
         <summary id="guideTools">Map Tools</summary>
-        <p>Choose a color. Use <strong>Draw</strong> to sketch a route or select a shape to mark a position. <strong>Letter Tokens</strong> label new tokens A, B, C and so on.</p>
+        <p>Choose a color. Use <strong>Draw</strong> to sketch a route or select a shape to mark a position. <strong>Letter Tokens</strong> place circles labeled A, B, C… <strong>Number Tokens</strong> place squares labeled 1, 2, 3…</p>
         <p><strong>Size a token</strong> by dragging on an empty spot as you place it. To move one, keep a marker tool selected and drag the existing token.</p>
-        <p>Use <strong>Erase</strong> on a single stroke or token. <strong>Clear Map</strong> removes all annotations from this map and restarts the letters at A.</p>
+        <p>Use <strong>Erase</strong> on a single stroke or token. <strong>Clear Map</strong> removes all annotations from this map and resets both sequences. Erasing the last letter or numbered square restarts just that sequence at A or 1.</p>
       </details>
       <details name="guide">
         <summary>Objectives</summary>
@@ -3411,7 +3413,15 @@
       const annoKey = () => `nova_frame_annotations_v1_${currentVideoId}`;
       const letterCounterKey = () => `nova_frame_letter_token_counter_v1_${currentVideoId}`;
       let items=[],history=[],redoStack=[],tool='video',selectedMarker='star',active=null;
-      let nextLetterTokenIndex=0;
+      const numberCounterKey = () => `nova_frame_number_token_counter_v1_${currentVideoId}`;
+      let nextLetterTokenIndex=0, nextNumber=1;
+      function annotationState(){
+        return JSON.stringify({items,nextLetterTokenIndex,nextNumber});
+      }
+      function restoreAnnotations(snapshot){
+        ({items,nextLetterTokenIndex,nextNumber}=JSON.parse(snapshot));
+        draw();saveAnnotations();updateUndo();
+      }
       // Spreadsheet-style labels: A–Z, AA–AZ, BA… Kept per battlemap.
       function letterForIndex(index) {
         let n=index+1,label='';
@@ -3461,24 +3471,36 @@
         redoStack=[];
         items=[];
         nextLetterTokenIndex=0;
+        nextNumber=1;
         if (currentVideoId) {
           try {
             const saved=JSON.parse(localStorage.getItem(annoKey()) || '[]');
             if (Array.isArray(saved)) items=saved.filter(x => x && ['stroke','marker'].includes(x.type)).slice(0,350);
           } catch (_) {}
           const savedIndex=Number(safeLoad(letterCounterKey(),'0'));
-          nextLetterTokenIndex=Math.max(nextLetterFromItems(),
-            Number.isSafeInteger(savedIndex)&&savedIndex>=0?savedIndex:0);
+          const letters=nextLetterFromItems();
+          if (letters) nextLetterTokenIndex=Math.max(letters,Number.isSafeInteger(savedIndex)?savedIndex:0);
+          const highest=items.reduce((max,item)=>item.type==='marker' && item.marker==='number' && Number.isSafeInteger(item.number)
+            ? Math.max(max,item.number) : max,0);
+          const savedNumber=Number(safeLoad(numberCounterKey(),'1'));
+          if (highest) nextNumber=Math.max(highest+1,Number.isSafeInteger(savedNumber)?savedNumber:1);
         }
         draw();
       }
       function saveAnnotations() {
         if (!currentVideoId) return;
-        try { localStorage.setItem(annoKey(), JSON.stringify(items)); }
+        // Empty sequences reset independently, even when other annotations remain.
+        if (!items.some(i=>i.type==='marker' && i.marker==='letter')) nextLetterTokenIndex=0;
+        if (!items.some(i=>i.type==='marker' && i.marker==='number')) nextNumber=1;
+        try {
+          localStorage.setItem(annoKey(), JSON.stringify(items));
+          localStorage.setItem(letterCounterKey(),String(nextLetterTokenIndex));
+          localStorage.setItem(numberCounterKey(),String(nextNumber));
+        }
         catch (_) { el('notice').textContent = 'Browser storage is full: map annotations could not be saved.'; }
       }
       function saveHistory() {
-        history.push(JSON.stringify(items));
+        history.push(annotationState());
         if (history.length > 40) history.shift();
         redoStack=[];
         updateUndo();
@@ -3539,13 +3561,16 @@
               group.append(node('polygon',{points:pts,...common}));
             } else if (item.marker==='circle') {
               group.append(node('circle',{r:24,...common}));
-            } else if (item.marker==='letter') {
-              group.append(node('circle',{class:'letter-token-disc',r:24,...common}));
-              const label=typeof item.letter==='string'?item.letter:'A';
+            } else if (item.marker==='letter' || item.marker==='number') {
+              const numbered=item.marker==='number';
+              group.append(numbered
+                ? node('rect',{class:'letter-token-disc',x:-24,y:-24,width:48,height:48,rx:3,...common})
+                : node('circle',{class:'letter-token-disc',r:24,...common}));
+              const label=numbered ? String(item.number) : (typeof item.letter==='string'?item.letter:'A');
               const text=node('text',{
                 class:'letter-token-text',x:0,y:1,fill:tokenTextColor(solid),
                 'font-family':'Arial, Segoe UI, sans-serif',
-                'font-size':label.length===1?29:label.length===2?21:15,
+                'font-size':label.length===1?29:label.length===2?21:Math.min(15,Math.floor(68/label.length)),
                 'font-weight':750,'text-anchor':'middle',
                 'dominant-baseline':'central'
               });
@@ -3576,7 +3601,7 @@
         }
         overlay.replaceChildren(frag);
       }
-      const markerNames={star:'Star',cross:'X',circle:'Circle',square:'Square',triangle:'Triangle',letter:'Letter Tokens'};
+      const markerNames={star:'Star',cross:'X',circle:'Circle',square:'Square',triangle:'Triangle',letter:'Letter Tokens',number:'Number Tokens'};
 
       // Fixed saturated palette, shared by Modern/Fantasy and window/fullscreen.
       // Only the chosen color is stored; annotations keep their saved color.
@@ -3662,14 +3687,14 @@
       el('undo').addEventListener('click',()=>{
         toolHelp('Undo — return to the previous map edit.');
         if (!history.length) return;
-        redoStack.push(JSON.stringify(items));
-        items=JSON.parse(history.pop());draw();saveAnnotations();updateUndo();
+        redoStack.push(annotationState());
+        restoreAnnotations(history.pop());
       });
       el('redo').addEventListener('click',()=>{
         toolHelp('Redo — restore the last undone map edit.');
         if (!redoStack.length) return;
-        history.push(JSON.stringify(items));
-        items=JSON.parse(redoStack.pop());draw();saveAnnotations();updateUndo();
+        history.push(annotationState());
+        restoreAnnotations(redoStack.pop());
       });
       // Keyboard history shortcuts: Ctrl+Z / Ctrl+Y on Windows and Linux,
       // and Cmd+Z / Cmd+Shift+Z on macOS. Leave text editing to the browser.
@@ -3689,9 +3714,7 @@
         if (!items.length) return;
         if (!confirm('Clear all drawings and markers from this battlemap?')) return;
         saveHistory();items=[];draw();saveAnnotations();
-        // Clear Map starts a fresh token sequence; undo can restore old ones.
-        nextLetterTokenIndex=0;
-        safeStore(letterCounterKey(),'0');
+
       });
 
       function pickedItem(e) {
@@ -3721,10 +3744,9 @@
             saveHistory();
             const item={id:newId(),type:'marker',marker:selectedMarker,color:selectedDrawingColor,x,y,scale:1};
             if(selectedMarker==='letter') {
-              // Increment only for new letter tokens, not moves or other shapes.
-              nextLetterTokenIndex=Math.max(nextLetterTokenIndex,nextLetterFromItems());
               item.letter=letterForIndex(nextLetterTokenIndex++);
-              safeStore(letterCounterKey(),String(nextLetterTokenIndex));
+            } else if(selectedMarker==='number') {
+              item.number=nextNumber++;
             }
             items.push(item);
             active={kind:'marker',id:item.id,pointer:e.pointerId,x,y};
