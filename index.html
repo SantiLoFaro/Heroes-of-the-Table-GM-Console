@@ -2142,6 +2142,34 @@
       .header-actions button,.header-actions #sidebarToggle{padding-inline:2px;white-space:normal;line-height:1.15}
       .video-inputs #load{grid-column:1/-1}
     }
+    /* On-demand help */
+    .header-actions #openGuide{width:39px!important;flex:none;padding:0;font:700 19px/1 Georgia,serif!important;color:var(--guide)}
+    #openGuide:hover,#openGuide:focus-visible{border-color:var(--guide);box-shadow:0 0 10px var(--world-edge)}
+    @media(max-width:860px),(max-height:560px) and (pointer:coarse){
+      .header-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) 42px}
+      .header-actions #openGuide{width:42px!important}
+      .header-actions #theme{padding-inline:3px}
+    }
+    @media(max-width:370px){
+      .header-actions{grid-template-columns:1fr 1fr 42px}
+      .header-actions #theme{grid-column:1/-1}
+    }
+    #quickGuide{width:min(540px,calc(100vw - 24px));max-height:min(90dvh,740px);overflow:hidden}
+    #quickGuide[open]{display:flex;flex-direction:column}
+    #quickGuide .objective-dialog-heading{padding:18px 18px 16px 22px;align-items:center;border-bottom:1px solid var(--world-edge)}
+    #guideClose{width:40px;height:40px;padding:0;color:var(--guide)}
+    #guideTopics{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thumb) var(--rail);padding:0 20px 6px}
+    #guideTopics details+details{border-top:1px solid var(--world-edge)}
+    #guideTopics summary{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:47px;list-style:none;font-size:15px;font-weight:600}
+    #guideTopics summary::-webkit-details-marker{display:none}
+    #guideTopics summary::after{content:'';margin:0 5px 3px auto;width:7px;height:7px;border:solid var(--guide);border-width:0 2px 2px 0;transform:rotate(45deg)}
+    #guideTopics details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+    #guideTopics summary:focus-visible{outline:2px solid var(--guide);outline-offset:-2px}
+    #guideTopics details[open] summary,#guideTopics summary:hover{color:var(--guide)}
+    #guideTopics p{font:14px/1.5 system-ui,sans-serif;color:var(--ink);padding:0 4px 10px 0}
+    #guideTopics p:last-child{padding-bottom:17px}
+    #guideTopics strong{color:var(--guide);font-weight:600}
+    body[data-theme="fantasy"] #guideTopics summary{font-family:Georgia,serif;font-size:16px}
   </style>
 </head>
 <body>
@@ -2156,6 +2184,7 @@
       </select>
       <button id="sidebarToggle" title="Toggle objectives panel" aria-expanded="true">Hide Objectives</button>
       <button type="button" id="fullscreen" title="Display the battlemap only">⛶ Fullscreen</button>
+      <button type="button" id="openGuide" title="Quick Guide" aria-label="Quick Guide" aria-haspopup="dialog" aria-controls="quickGuide">?</button>
     </div>
   </header>
   <main class="layout">
@@ -2288,6 +2317,58 @@
     </aside>
   </main>
 
+  <dialog class="objective-dialog" id="quickGuide" aria-labelledby="guideTitle">
+    <div class="objective-dialog-heading">
+      <div><span class="objective-dialog-kicker">HEROES OF THE TABLE</span><h3 id="guideTitle">Quick Guide</h3></div>
+      <button type="button" class="objective-dialog-close" id="guideClose" aria-label="Close guide" autofocus>×</button>
+    </div>
+    <div id="guideTopics">
+      <details name="guide" open>
+        <summary>Getting Started</summary>
+        <p>Pick a map in <strong>Saved Maps</strong> below the display, or load your own. Choose a marker and click the map to place your first token.</p>
+        <p>Use <strong>Objectives</strong> to track the party’s goals. When you’re ready to show the players the map, select <strong>Fullscreen</strong>.</p>
+      </details>
+      <details name="guide">
+        <summary>Battle Maps</summary>
+        <p>Paste a YouTube link into <strong>Load Battlemap</strong> and press Enter or select <strong>Load Map</strong>.</p>
+        <p>For an image or video on your device, choose <strong>Load File</strong>. The file stays on your device. Reopen it after refreshing the page.</p>
+      </details>
+      <details name="guide">
+        <summary>Saved Maps</summary>
+        <p>Choose <strong>Modern</strong> or <strong>Fantasy</strong> in Saved Maps, then pick a title from the list to load it. These categories are independent of the console theme.</p>
+        <p>To bookmark a YouTube map, enter its link, select <strong>+ Save</strong> and give it a name. Save the same link again to rename it. Select a saved entry and choose <strong>Remove</strong> to delete the bookmark.</p>
+      </details>
+      <details name="guide">
+        <summary id="guideTools">Map Tools</summary>
+        <p>Choose a color. Use <strong>Draw</strong> to sketch a route or select a shape to mark a position. <strong>Letter Tokens</strong> label new tokens A, B, C and so on.</p>
+        <p><strong>Size a token</strong> by dragging on an empty spot as you place it. To move one, keep a marker tool selected and drag the existing token.</p>
+        <p>Use <strong>Erase</strong> on a single stroke or token. <strong>Clear Map</strong> removes all annotations from this map and restarts the letters at A.</p>
+      </details>
+      <details name="guide">
+        <summary>Objectives</summary>
+        <p>Choose <strong>+ New Tab</strong> to group goals by scene or adventure. On the active tab, use the pencil to rename it or × to delete it.</p>
+        <p>Choose <strong id="guideAdd">+ New Mission</strong>, enter a title and details, then set the status. In Progress is blue, Completed is green and Failed is red.</p>
+        <p>Drag the six dots and release at the glowing line. Hold near the top or bottom to scroll. You can also focus the handle and press ↑ or ↓.</p>
+      </details>
+      <details name="guide">
+        <summary>Fullscreen</summary>
+        <p>Use <strong>Fullscreen</strong> in the top bar to show the map without the objectives panel. Select <strong>Hide Tools</strong> to put the toolbar away.</p>
+        <p>If the toggle fades, move the pointer to the top edge of the screen or tap there to reveal it. Choose <strong>Show Tools</strong> to annotate again. Press Esc or use × to exit.</p>
+      </details>
+      <details name="guide">
+        <summary>Backup &amp; Restore</summary>
+        <p>Console data is saved in this browser. Use <strong>Export Data</strong> below Objectives to download a JSON backup of your goals, bookmarks, settings and annotations. Keep your local images and videos separately.</p>
+        <p><strong>Import Data replaces the current console data.</strong> Export a copy first, then select your backup file and confirm.</p>
+      </details>
+      <details name="guide">
+        <summary>Tips &amp; Tricks</summary>
+        <p>Can’t click the video controls? Select <strong>Hide Tools</strong> to stop drawing and interact with the player.</p>
+        <p>Undo a map edit with <strong>Ctrl + Z</strong> and redo it with <strong>Ctrl + Y</strong>. On Mac, use ⌘ + Z and ⌘ + Shift + Z.</p>
+        <p>On desktop, drag the divider beside Objectives to resize the panel, or choose <strong>Hide Objectives</strong> for more map space.</p>
+      </details>
+    </div>
+  </dialog>
+
   <dialog id="objectiveDialog" class="objective-dialog" aria-labelledby="objectiveDialogTitle" aria-describedby="objectiveDialogDescription">
     <form id="objectiveDialogForm">
       <div class="objective-dialog-heading">
@@ -2310,6 +2391,26 @@
     (() => {
       'use strict';
       const el = (id) => document.getElementById(id);
+      const guide = el('quickGuide');
+      el('openGuide').addEventListener('click', () => {
+        el('guideAdd').textContent = el('add').textContent;
+        el('guideTools').textContent = fantasyMode() ? 'Map Tools' : 'Tactical Tools';
+        guide.showModal();
+      });
+      el('guideClose').addEventListener('click', () => guide.close());
+      guide.addEventListener('click', e => {
+        if (e.target !== guide) return;
+        const r = guide.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) guide.close();
+      });
+      guide.querySelectorAll('details').forEach(section => {
+        section.addEventListener('toggle', () => {
+          if (!guide.open || !section.open) return;
+          const list = el('guideTopics');
+          const box = section.getBoundingClientRect(), view = list.getBoundingClientRect();
+          if (box.top < view.top || box.bottom > view.bottom) list.scrollTop += box.top - view.top;
+        });
+      });
       const MISSIONS_KEY = 'nova_frame_simple_missions_v2'; // v1.3 compatible
       const VIDEO_KEY = 'nova_frame_last_youtube_link_v1';
       const STATES = ['Disponibile', 'In corso', 'Completata', 'Fallita'];
@@ -3551,7 +3652,7 @@
       // Keyboard history shortcuts: Ctrl+Z / Ctrl+Y on Windows and Linux,
       // and Cmd+Z / Cmd+Shift+Z on macOS. Leave text editing to the browser.
       document.addEventListener('keydown',e=>{
-        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || active) return;
+        if (guide.open || !(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || active) return;
         if (e.target?.closest?.('input,textarea,select,[contenteditable],[role="textbox"]')) return;
         const key=e.key.toLowerCase();
         const undoKey=key==='z' && !e.shiftKey;
